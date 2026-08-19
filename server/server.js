@@ -1,0 +1,40 @@
+// Import required packages
+
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import dotenv from 'dotenv';
+import connectDB from './config/db.js';
+
+dotenv.config();   // Loading environment variables from .env file
+
+connectDB();   // Connect to MongoDB
+
+const app = express();
+
+
+
+
+app.use(express.json());   // Tell Express to understand JSON data sent in request
+
+app.use(cors());    // Allows the frontend to talk to the backend
+
+app.use(helmet());   // Security headers to protect our website
+
+app.use(morgan('dev'))  // Log every request to the terminal (great for debugging)
+
+
+
+
+// Basic testing purpose
+app.get('/medifind', (req, res) => {
+    res.send("Medifind Server is running!");
+});
+
+
+// Start the server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+});
