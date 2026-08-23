@@ -42,8 +42,8 @@ const medicineSchema = new mongoose.Schema({
         type: [String],        // multi-valued
         default: []
     },
-    contraidications: {
-        type: [String],
+    contraindications: {
+        type: [String],       // multi-valued
         default: []
     },
     usage_instructions: {

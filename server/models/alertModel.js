@@ -33,4 +33,4 @@ const alertSchema = new mongoose.Schema({
 
 const Alert = mongoose.model("Alert", alertSchema);
 
-export default Alert
+export default Alert;
