@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
 
 dotenv.config();   // Loading environment variables from .env file
 
@@ -23,6 +24,10 @@ app.use(cors());    // Allows the frontend to talk to the backend
 app.use(helmet());   // Security headers to protect our website
 
 app.use(morgan('dev'))  // Log every request to the terminal (great for debugging)
+
+
+// ---  Routes ---
+app.use('/api/auth', authRoutes);
 
 
 
