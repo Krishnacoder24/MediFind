@@ -1,103 +1,20 @@
 import User from "../models/userModel.js";
-import Patient from "../models/patientModel.js";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 
-// @desc   Register a new patient 
-// @route POST  /api/auth/patient/register
+// @desc Get current logged-in user profile
+// @route GET /api/auth/me
+// @access Protected (requires JWT - works for all roles)
 
-export const registerPatient = async (req, res) => {
-
+export const getMe = async (req, res) => {
     try {
-        // Extract data from the incoming request
-        const { name, email, password } = req.body;
+        // req.user.user_id   is set by the protect middleware
+        const user = await User.findById(req.user.user_id).select("-password_hash");
+        if (!user) return res.status(404).json({ message: "User not found" });
 
-        // Check if a user with this email already exists
-        const userExists = await User.findOne({ email });
-        if (userExists) return res.status(400).json({ message: "User already exists with this email" });
-
-        // Scramble (Hash) the password
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
-        // Save the new user to the database
-        const newUser = await User.create({
-            name: name,
-            email: email,
-            password_hash: hashedPassword,
-            role: 'patient'
-        });
-
-        // Create the linked Patient profile for this user
-        await Patient.create({
-            user_id: newUser._id
-        });
-
-        // Send a success message to the frontend
-        res.status(201).json({
-            message: "Patient registered sucessfully",
-            user: {
-                id: newUser._id,
-                name: newUser.name,
-                email: newUser.email,
-                role: newUser.role
-            }
-        });
+        res.status(200).json({ user });
     }
     catch (error) {
-        console.error("Registration error: ", error.message);
+        console.error("GetMe error:", error.message);
         res.status(500).json({ message: "Server Error" });
-    }
-}
-
-
-// @desc   Login a patient
-// @route  POST  /api/auth/patient/login
-
-export const loginPatient = async (req, res) => {
-    try {
-        // Extract email and password from the request
-        const { email, password } = req.body;
-
-        // Check if a user with this email exist in the database
-        const user = await User.findOne({ email });
-        if (!user) return res.status(401).json({
-            message: "Invalid email or password"
-        });
-
-        // Compare the password they typed with the hashed one in the database
-        const isPasswordCorrect = await bcrypt.compare(password, user.password_hash);
-        if (!isPasswordCorrect) {
-            return res.status(401).json({
-                message: "Invalid email or password"
-            });
-        }
-
-        // Generate a JWT Token (the digital ID badge)
-        const token = jwt.sign({
-            user_id: user._id,
-            role: user.role         // Payload (what we store inside the badge)
-        },
-            process.env.JWT_SECRET,     // Secret signature stamp
-            { expiresIn: "7d" }           // Badge expires in 7 days
-        );
-
-        // Send the token back to the frontend
-        res.status(200).json({
-            message: "Login successful",
-            token: token,
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            }
-        });
-    }
-    catch (error) {
-        console.log("Login error: ", error.message);
-        res.status(500).json({ message: "Server Error" });
-
 
     }
 }
