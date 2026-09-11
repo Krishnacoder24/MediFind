@@ -2,7 +2,7 @@ import express from 'express'
 import { registerPatient, loginPatient } from '../controllers/patientAuthController.js'    // import patient auth functions
 import { registerPharmacy, loginPharmacy } from '../controllers/pharmacyAuthController.js';   // Import pharmacy auth functions
 import { getMe } from '../controllers/authController.js';    // Import shared auth functions (works for all roles)
-import { protect } from '../middleware/authMiddleware.js';  // Import protect middleware (JWT Authentication)
+import { protect, restrictToPatient, restrictToPharmacy } from '../middleware/authMiddleware.js';  // Import protect middleware (JWT Authentication)
 
 
 // Create a mini express app just for auth routes
@@ -19,5 +19,6 @@ router.post('/pharmacy/login', loginPharmacy);
 // Shared Auth Routes
 // protect run first -> validates JWT -> then getMe fetches the profile
 router.get('/me', protect, getMe);
+
 
 export default router;

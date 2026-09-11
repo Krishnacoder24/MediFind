@@ -24,3 +24,30 @@ export const protect = (req, res, next) => {
         })
     }
 }
+
+
+
+// Only allows users with role: "patient"
+// Must be used AFTER protect middleware
+
+export const restrictToPatient = (req, res, next) => {
+    if (req.user.role !== "patient") {
+        return res.status(403).json({
+            message: "Access denied. This route is for patients only."
+        });
+    }
+    next();
+}
+
+
+// Only allows users with role: "pharmacist"
+// Must be used AFTER protect middleware
+
+export const restrictToPharmacy = (req, res, next) => {
+    if (req.user.role !== "pharmacist") {
+        return res.status(403).json({
+            message: "Access denied. This route is for pharmacy users only."
+        });
+    }
+    next();
+}
