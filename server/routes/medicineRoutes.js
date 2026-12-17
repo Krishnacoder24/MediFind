@@ -1,5 +1,7 @@
 import express from 'express'
-import { searchMedicines, getMedicineInfo } from '../controllers/medicineController.js'
+import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability } from '../controllers/medicineController.js';
+
+
 
 // Create a mini express app just for medicine routes
 const router = express.Router();
@@ -9,5 +11,12 @@ const router = express.Router();
 router.get('/search', searchMedicines)
 // GET /api/medicines/:id/info
 router.get('/:id/info', getMedicineInfo)
+
+// GET /api/medicines/interactins?drugs=paracetoml,ibuprofen
+router.get('/interactions',checkDrugInteractions);
+
+// GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius_km=5
+router.get('/:id/availability',getMedicineAvailability);
+
 
 export default router;

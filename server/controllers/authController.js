@@ -15,6 +15,5 @@ export const getMe = async (req, res) => {
     catch (error) {
         console.error("GetMe error:", error.message);
         res.status(500).json({ message: "Server Error" });
-
     }
 }

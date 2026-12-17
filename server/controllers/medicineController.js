@@ -1,6 +1,8 @@
 import Medicine from "../models/medicineModel.js"
 import { fetchFromOpenFDA } from "../services/openFdaService.js"
-import { fetchMedicineInfo } from "../services/fdaService.js";
+import { fetchMedicineInfo,checkPairInteraction } from "../services/fdaService.js";
+import mongoose from "mongoose";
+import Inventory from "../models/inventoryModel.js";
 
 // @desc Search medicines by name or generic_name
 // @route GET /api/medicines/search?q=paracetamol
@@ -97,5 +99,182 @@ export const getMedicineInfo = async (req, res) => {
             message: "Server Error"
         })
 
+    }
+}
+
+
+
+// @desc Check drug-drug interactions for a comma-separated list of medicines
+// @route GET /api/medicines/interactions?drugs=paracetamol,ibuprofen
+// @access Public
+
+export const checkDrugInteractions = async(req,res)=>{
+    try{
+        const drugsParam = req.query.drugs;
+
+        if(!drugsParam || drugsParam.trim()===""){
+            return res.status(400).json({
+                message:"Please provide at least two drugs. Example:?drugs=paracetamol,ibuprofen"
+            });
+        }
+
+        // Split,trim,remove empties and deduplicate (case-insensitive)
+        const seen = new Set();
+        const drugs = [];
+        for(const item of drugsParam.split(",")){
+            const cleaned = item.trim();
+            if(cleaned && !seen.has(cleaned.toLowerCase())){
+                seen.add(cleaned.toLowerCase());
+                drugs.push(cleaned);
+            }
+        } 
+
+        if(drugs.length<2){
+            return res.status(400).json({
+                message:"At least two distinct drugs are required to check interaction"
+            });
+        }
+
+        const pairPromises = [];
+        for(let i = 0;i<drugs.length;i++){
+            for(let j = i+1;j<drugs.length;j++){
+                pairPromises.push(checkPairInteraction(drugs[i],drugs[j]));
+            }
+        }
+
+        // Run all OpenFDA pair checks in parallel and keep only found interactions
+        const results = await Promise.all(pairPromises);
+        const interactions = results.filter((item)=> item!== null);
+
+        if(interactions.length===0){
+            return res.status(200).json({
+                drugs,
+                interactions_found:0,
+                message:"no interactions found",
+                interactions:[]
+            });
+        }
+
+        res.status(200).json({
+            drugs,
+            interactions_found:interactions.length,
+            interactions
+        });
+    }
+    catch(error){
+        console.error("CheckDrugInteractions error.",error.message);
+        res.status(500).json({message:"Server Error"});
+    }
+
+};
+
+
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Haversine formula: Calculate distance between two lat/lng coordinates in km
+const calculateDistanceKm = (lat1,lng1,lat2,lng2) =>{
+    const EARTH_RADIUM_KM = 6371;
+    const toRad = (deg)=> (deg * Math.PI)/180;
+
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2) ** 2
+
+    const c = 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    return EARTH_RADIUM_KM * c;
+};
+
+
+// Compute readable stock_Status from Inventory fields
+const getStockStatus = (item) =>{
+    if(!item.is_available || item.quantity_in_stock<=0) return "out_of_stock";
+    if(item.quantity_in_stock<=item.low_stock_threshold) return "low_stock";
+    return "in_stock";
+};
+
+
+
+// @desc Get nearby pharmacy availability for a medicine sorted by distance
+// @route GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5
+// @access Public
+export const getMedicineAvailability = async(req,res) =>{
+    try{
+        const {id} = req.params;
+
+        // 1. Validate MongoDB ObjectId
+        if(!mongoose.Types.ObjectId.isValid(id)){
+            return res.status(400).json({message:"Invalid medicine ID"});
+        }
+
+        // Pare and validate location query params
+        const lat = parseFloat(req.query.lat);
+        const lng = parseFloat(req.query.lng);
+        const radius = req.query.radius!== undefined? parseFloat(req.query.radius):5;
+
+        if(!Number.isFinite(lat) || !Number.isFinite(lng)){
+            return res.status(400).json({
+                  message: "Valid lat and lng query parameters are required. Example:?lat=23.02&lng=72.57&radius=5"
+            });
+        }
+
+        if (!Number.isFinite(radius) || radius <= 0) {
+            return res.status(400).json({ message: "radius must be a positive number (in km)" });
+        }
+
+
+        // 3. Check medicine exists
+        const medicine = await Medicine.findById(id).select("name generic_name");
+        if(!medicine){
+            return res.status(404).json({message:"Medicine not found in Medifind database"});
+        }
+
+        // 4. Query Inventory and "JOIN" Pharmacy detail via .populate()
+        const inventoryRecords = await Inventory.find({medicine_id:id}).populate("pharmacy_id");
+
+        // 5. Compute distance,filter by radius, and sort nearest-first
+        const nearbyPharmacies = inventoryRecords
+           .filter((item)=> item.pharmacy_id && item.pharmacy_id.is_active)
+           .map((item)=>{
+                const pharmacy = item.pharmacy_id;
+                const distance = calculateDistanceKm(lat,lng,pharmacy.latitude,pharmacy.longitude);
+
+                return {
+                    pharmacy_id: pharmacy._id,
+                    name: pharmacy.name,
+                    distance: Number(distance.toFixed(2)),
+                    stock_status: getStockStatus(item),
+                    quantity_in_stock: item.quantity_in_stock,
+                    price: item.price,
+                    phone: pharmacy.phone_number,
+                    hours_type: pharmacy.hours_type,
+                    opening_time: pharmacy.opening_time,
+                    closing_time: pharmacy.closing_time,
+                    address: pharmacy.address,
+                    city: pharmacy.city
+                };
+           })
+           .filter((entry)=> entry.distance<=radius)
+           .sort((a,b)=> a.distance-b.distance);
+
+           res.status(200).json({
+            medicine:{
+                _id:medicine._id,
+                name:medicine.name,
+                generic_name:medicine.generic_name
+            },
+            location:{lat,lng,radius_km:radius},
+            count:nearbyPharmacies.length,
+            pharmacies:nearbyPharmacies
+           });
+    }
+    catch(error){
+        console.error("getMedicineAvalability error:",error.message);
+        res.status(500).json({message:"Server Error"});   
     }
 }
