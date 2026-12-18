@@ -61,6 +61,12 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 ### Prescriptions (`/api/prescriptions`)
 - `POST /api/prescriptions/scan` — Scan a handwritten or printed doctor's prescription image (`multipart/form-data`, `image`) via Gemini Vision and check pharmacy stock availability for all extracted medicines in parallel (`Promise.all`)
 
+### Pharmacy Inventory (`/api/pharmacy`) *(Protected — Pharmacist JWT)*
+- `GET /api/pharmacy/inventory` — Get all medicines in the logged-in pharmacy's inventory with `stock_status`
+- `POST /api/pharmacy/inventory` — Add a new medicine to the pharmacy's inventory
+- `PUT /api/pharmacy/inventory/:medicineId` — Update stock quantity, `stock_status`, price, or expiry date (scoped to the logged-in pharmacy)
+- `DELETE /api/pharmacy/inventory/:medicineId` — Remove a medicine from the pharmacy's inventory
+
 ---
 
 ## Getting Started (Backend)
