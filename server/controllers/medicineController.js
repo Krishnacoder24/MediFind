@@ -3,6 +3,7 @@ import { fetchFromOpenFDA } from "../services/openFdaService.js"
 import { fetchMedicineInfo,checkPairInteraction } from "../services/fdaService.js";
 import mongoose from "mongoose";
 import Inventory from "../models/inventoryModel.js";
+import  {identifyMedicineFromImage} from "../services/aiService.js"
 
 // @desc Search medicines by name or generic_name
 // @route GET /api/medicines/search?q=paracetamol
@@ -278,3 +279,46 @@ export const getMedicineAvailability = async(req,res) =>{
         res.status(500).json({message:"Server Error"});   
     }
 }
+
+
+// @desc Identify a medicine from an uploaded packaging photo and match against DB
+// @route POST /api/medicines/identify
+// @access Public
+
+export const identifyMedicine = async(req,res)=>{
+    try{
+        if(!req.file){
+            return res.status(400).json({
+                message:"Please upload an image file using the 'image' field"
+            });
+        }
+
+        const aiResult = await identifyMedicineFromImage(req.file.buffer,req.file.mimetype);
+
+        if(aiResult.error || !aiResult.name){
+            return res.status(422).json({
+                message:aiResult.error || "Could not identify medicine from the image"
+            });
+        }
+
+        // Search MongoDB Medicine collection for the identified name
+        const matches = await Medicine.find({
+            $or:[
+                {name:{$regex:aiResult.name,$options:"i"}},
+                {generic_name:{$regex:aiResult.name,$options:"i"}},
+                {brand_name:{$regex:aiResult.name,$options:"i"}}
+            ]
+        }).limit(5);
+
+        res.status(200).json({
+            identified: aiResult,
+            matches_found:matches.length,
+            medicines:matches,
+            availability_trigger: matches.length > 0? `/api/medicines/${matches[0]._id}/availability`: null
+        });
+    }
+    catch(error){
+        console.error("IdentifyMedicine error",error.message);
+        res.status(500).json({message:"Server Error"});
+    }
+};

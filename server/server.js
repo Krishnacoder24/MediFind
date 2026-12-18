@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import medicineRoutes from './routes/medicineRoutes.js';
+import prescriptionRoutes from './routes/prescriptionRoutes.js';
 
 dotenv.config();   // Loading environment variables from .env file
 
@@ -30,6 +31,7 @@ app.use(morgan('dev'))  // Log every request to the terminal (great for debuggin
 // ---  Routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/medicines', medicineRoutes);
+app.use('/api/prescriptions',prescriptionRoutes);
 
 
 

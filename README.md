@@ -56,6 +56,10 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `GET /api/medicines/:id/info` — Get medicine details + OpenFDA clinical info (`purpose`, `dosage`, `warnings`, `drug_interactions`, `pregnancy_or_breastfeeding`, `storage_and_handling`)
 - `GET /api/medicines/interactions?drugs=paracetamol,ibuprofen` — Check drug-drug interactions across medicine pairs via OpenFDA with `minor` / `moderate` / `major` severity labels
 - `GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5` — Find nearby pharmacies stocking a medicine using the Haversine formula, sorted nearest-first with `stock_status`
+- `POST /api/medicines/identify` — Identify a medicine from an uploaded packaging photo (`multipart/form-data`, `image`) via Gemini Vision and match against the `Medicine` database
+
+### Prescriptions (`/api/prescriptions`)
+- `POST /api/prescriptions/scan` — Scan a handwritten or printed doctor's prescription image (`multipart/form-data`, `image`) via Gemini Vision and check pharmacy stock availability for all extracted medicines in parallel (`Promise.all`)
 
 ---
 
@@ -81,3 +85,13 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
    ```bash
    npm run dev
    ```
+
+---
+
+## Architecture Decisions (FAQ)
+
+### Why use Gemini Vision instead of SuryaOCR or PaddleOCR for Prescription & Medicine Scanning?
+While open-source engines like **SuryaOCR** and **PaddleOCR** are strong for printed documents, **Gemini Vision** was chosen for three practical reasons:
+1. **End-to-End Structured Extraction:** Traditional OCR returns raw unstructured text (clinic headers, dates, dosage schedules, signatures), which still requires an LLM afterward to extract just the medicine names. Gemini Vision performs both reading and structured JSON extraction in a single step.
+2. **Handwriting & Medical Context:** Doctor prescriptions are often cursive or abbreviated (e.g., `Tab. Dolo 650`), where general-purpose OCR struggles. A multimodal LLM uses medical context to infer the correct drug names.
+3. **Architecture & Deployment Simplicity:** Since the MediFind backend is Node.js/Express, running PaddleOCR or SuryaOCR would require maintaining a separate Python/PyTorch/PaddlePaddle microservice with large model weights and GPU hosting. Isolating Gemini behind `server/services/aiService.js` keeps the stack lightweight while making it easy to swap in a local OCR pre-processor later for high-volume or on-premise privacy needs.

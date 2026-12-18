@@ -1,6 +1,6 @@
 import express from 'express'
-import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability } from '../controllers/medicineController.js';
-
+import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability, identifyMedicine } from '../controllers/medicineController.js';
+import upload from '../middleware/uploadMiddleware.js';
 
 
 // Create a mini express app just for medicine routes
@@ -18,5 +18,7 @@ router.get('/interactions',checkDrugInteractions);
 // GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius_km=5
 router.get('/:id/availability',getMedicineAvailability);
 
+// POST /api/medicines/identify
+router.post('/identify', upload.single('image'), identifyMedicine);
 
 export default router;
