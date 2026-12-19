@@ -21,3 +21,26 @@ const upload = multer({
 });
 
 export default upload;
+
+
+
+const csvFileFilter = (req,file,cb)=>{
+  const isCsvMime = file.mimetype === "text/csv" || 
+                    file.mimetype === "application/vnd.ms-excel";
+  const isCsvExt = file.originalname.toLowerCase().endsWith(".csv");
+
+  if(isCsvMime || isCsvExt){
+    cb(null,true);
+  }
+  else{
+    cb(new Error("Only CSV files are allowed"),false);
+  }
+};
+
+export const uploadCSV = multer({
+  storage,
+  fileFilter:csvFileFilter,
+  limits:{fileSize:5 * 1024* 1024} // 5 MB Max
+});
+
+

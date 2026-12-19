@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import Inventory from "../models/inventoryModel.js";
 import Medicine from "../models/medicineModel.js";
+import {Readable} from "stream";
+import csv from "csv-parser";
+import { buffer } from "stream/consumers";
 
 // Compute readable stock_status from Inventory fields
 const getStockStatus = (item) =>{
@@ -210,6 +213,126 @@ export const deleteInventoryItem = async(req,res)=>{
   }
   catch(error){
     console.error("deleteInventoryItem error:",error.message);
+    res.status(500).json({message:"Server Error"});
+  }
+};
+
+
+
+// Parse CSV Buffer into an array of row objects
+const parseCsvBuffer = (buffer) =>{
+  return new Promise((resolve,reject)=>{
+    const rows = [];
+    Readable.from(buffer)
+      .pipe(csv({mapHeaders:({header})=> header.trim().toLowerCase()}))
+      .on("data",(row)=>rows.push(row))
+      .on("end",() => resolve(rows))
+      .on("error",(err) => reject(err));
+  });
+};
+
+
+// @desc Bulk upsert medicines into pharmacy inventory via CSV
+// @route POST /api/pharmacy/inventory/bulk
+// @access Protected (Pharmacist only
+
+export const bulkUploadInventory = async(req,res) =>{
+  try{
+    if(!req.file){
+      return res.status(400).json({
+        message:"Please upload a CSV file using the 'file' field" 
+      });
+    }
+
+    const rows = await parseCsvBuffer(req.file.buffer);
+        if (rows.length === 0) {
+            return res.status(400).json({ message: "CSV file is empty" });
+        }
+
+   
+    // Pre load all medicines once into a lowercase lookup Map for fast matching
+    
+    const allMedicines = await Medicine.find().select("_id name generic_name brand_name");
+    const medicineMap = new Map();
+    for(const med of allMedicines){
+       if(med.name) medicineMap.set(med.name.trim().toLowerCase(),med._id);
+       if(med.generic_name) medicineMap.set(med.generic_name.trim().toLowerCase(),med._id);
+       if(med.brand_name) medicineMap.set(med.brand_name.trim().toLowerCase(),med._id);
+    }
+
+    const bulkOps = [];
+    const failedRows = [];
+    const defaultExpiry = new Date();
+    defaultExpiry.setFullYear(defaultExpiry.getFullYear() + 1); // 1 year ahead
+
+
+    rows.forEach((row,index)=>{
+      const rowNumber = index + 2 // Row 1 is CSV header
+      const rawName = row.medicine_name?.trim();
+      const qty = Number(row.quantity);
+      const rawStatus = row.stock_status?.trim().toLowerCase();
+
+
+      if(!rawName){
+        failedRows.push({row:rowNumber,medicine_name:"",reason:"Missing medicine_name"});
+        return;
+      }
+
+      const medicineId = medicineMap.get(rawName.toLowerCase());
+      if (!medicineId) {
+          failedRows.push({ row: rowNumber, medicine_name: rawName, reason: "Medicine not found in database" });
+          return;
+      }
+
+      if(row.quantity===undefined || row.quantity==="" || Number.isNaN(qty) || qty<0){
+        failedRows.push({row:rowNumber,medicine_name:rawName,reason:"Invalid quantity (must be>=0)"});
+        return;
+      }
+
+
+      // Determine is_avialable from stock_status or quantity
+      let isAvailable = qty>0;
+      if(rawStatus==="out_of_stock") isAvailable=false;
+      else if(rawStatus==="in_stock" || rawStatus==="low_stock") isAvailable = true;
+
+      
+      const setFields = {
+        quantity_in_stock:qty,
+        is_available:isAvailable,
+        last_updated:new Date()
+      };
+
+      const setOnInsertFields = {
+        low_stock_threshold:30,
+        price:0,
+        expiry_date:defaultExpiry
+      };
+
+      bulkOps.push({
+        updateOne:{
+          filter:{pharmacy_id:req.user.pharmacy_id,medicine_id:medicineId},
+          update:{
+            $set:setFields,
+            $setOnInsert:setOnInsertFields
+          },
+          upsert:true
+        }
+      });
+    });
+
+    if(bulkOps.length>0){
+      await Inventory.bulkWrite(bulkOps);
+    }
+
+    res.status(200).json({
+      total_rows:rows.length,
+      success_count:bulkOps.length,
+      failed_count:failedRows.length,
+      failed_rows:failedRows
+    });
+  }
+  catch(error){
+    console.error("bulkUploadInventory error:",error.message);
     res.status(500).json({message:"Server Error"});
   }
 };
