@@ -4,7 +4,9 @@ import {
   getPharmacyInventory,
   addMedicineToInventory,
   updateInventoryItem,
-  deleteInventoryItem,bulkUploadInventory
+  deleteInventoryItem,
+  bulkUploadInventory,
+  getShortageHeatmap
 } from "../controllers/inventoryController.js"
 import { uploadCSV } from "../middleware/uploadMiddleware.js";
 
@@ -23,6 +25,9 @@ router.delete("/inventory/:medicineId", deleteInventoryItem);
 
 // POST /api/pharmacy/inventory/bulk
 router.post("/inventory/bulk",uploadCSV.single("file"),bulkUploadInventory);
+
+// GET /api/pharmacy/heatmap?pharmacy_id=xxx
+router.get("/heatmap",getShortageHeatmap);
 
 
 export default router;

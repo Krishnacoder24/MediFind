@@ -67,6 +67,7 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `PUT /api/pharmacy/inventory/:medicineId` — Update stock quantity, `stock_status`, price, or expiry date (scoped to the logged-in pharmacy)
 - `DELETE /api/pharmacy/inventory/:medicineId` — Remove a medicine from the pharmacy's inventory
 - `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`
+- `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
 
 ---
 

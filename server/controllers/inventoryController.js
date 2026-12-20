@@ -4,6 +4,8 @@ import Medicine from "../models/medicineModel.js";
 import {Readable} from "stream";
 import csv from "csv-parser";
 import { buffer } from "stream/consumers";
+import SearchLog from "../models/searchLogModel.js"
+import Pharmacy from "../models/pharmacyModel.js"
 
 // Compute readable stock_status from Inventory fields
 const getStockStatus = (item) =>{
@@ -333,6 +335,107 @@ export const bulkUploadInventory = async(req,res) =>{
   }
   catch(error){
     console.error("bulkUploadInventory error:",error.message);
+    res.status(500).json({message:"Server Error"});
+  }
+};
+
+
+
+
+// @desc Get top 20 most-searched medicines in the pharmacy's city/pincode + whether pharmacy stocks them
+// @route GET /api/pharmacy/heatmap?pharmacy_id=xxx
+// @access Protected (Pharmacist only)
+export const getShortageHeatmap = async(req,res) =>{
+  try{
+    const pharmacyId = req.query.pharmacy_id || req.user.pharmacy_id;
+
+    if(!mongoose.Types.ObjectId.isValid(pharmacyId)){
+      return res.status(400).json({message:"Invalid pharmacy_id"});
+    }
+
+    const pharmacy = await Pharmacy.findById(pharmacyId).select("name city pincode");
+    if(!pharmacy){
+      return res.status(404).json({message:"Pharmacy not found"});
+    }
+
+
+    // 1. Aggregate SearchLog in this pharmacy's city or pincode, grouped by medicine_id
+    const topSearches = await SearchLog.aggregate([
+      {
+        $match:{
+          $or:[
+            {pincode:pharmacy.pincode},
+            {city:new RegExp(`^${pharmacy.city}$`, "i")}
+          ]
+        }
+      },
+      {
+        $group:{
+          _id:"$medicine_id",
+          search_count:{$sum:1},
+          unmet_demand_count:{
+            $sum:{$cond:[{$eq:["$found_nearby",false]},1,0]}
+          }
+        }
+      },
+      {$sort:{search_count:-1}},
+      {$limit:20},
+      {
+        $lookup:{
+          from:"medicines",
+          localField:"_id",
+          foreignField:"_id",
+          as:"medicine"
+        }
+      },
+      {$unwind:"$medicine"}
+    ]);
+
+
+    // 2. Fetch this pharmacy's Inventory for those top 20 medicines in one query
+    const medicineIds = topSearches.map((item)=>item._id);
+    const inventoryRecords = await Inventory.find({
+      pharmacy_id:pharmacy._id,
+      medicine_id:{$in:medicineIds}
+    });
+
+    const inventoryMap = new Map();
+    for(const inv of inventoryRecords){
+      inventoryMap.set(inv.medicine_id.toString(),inv);
+    }
+
+
+    // 3. Merge search counts with pharmacy stock status
+    const heatmap = topSearches.map((item)=>{
+      const inv = inventoryMap.get(item._id.toString());
+      const stocked = Boolean(inv && inv.is_available && inv.quantity_in_stock>0);
+
+      return {
+          medicine_id: item._id,
+                name: item.medicine.name,
+                generic_name: item.medicine.generic_name,
+                brand_name: item.medicine.brand_name,
+                strength: item.medicine.strength,
+                search_count: item.search_count,
+                unmet_demand_count: item.unmet_demand_count,
+                stocked_by_pharmacy: stocked,
+                quantity_in_stock: inv ? inv.quantity_in_stock : 0
+      };
+    });
+
+    res.status(200).json({
+         pharmacy: {
+                _id: pharmacy._id,
+                name: pharmacy.name,
+                city: pharmacy.city,
+                pincode: pharmacy.pincode
+            },
+            count: heatmap.length,
+            heatmap
+    });
+  }
+  catch(error){
+    console.error("getShortageHeatmap error:",error.message);
     res.status(500).json({message:"Server Error"});
   }
 };
