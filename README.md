@@ -66,13 +66,19 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `POST /api/pharmacy/inventory` — Add a new medicine to the pharmacy's inventory
 - `PUT /api/pharmacy/inventory/:medicineId` — Update stock quantity, `stock_status`, price, or expiry date (scoped to the logged-in pharmacy)
 - `DELETE /api/pharmacy/inventory/:medicineId` — Remove a medicine from the pharmacy's inventory
-- `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`
-- `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
+- `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
+edicines in the patient's cabinet (supports `?type=scheduled|as_needed|saved`)
+- `POST /api/patient/medicines` — Add a medicine to the patient's cabinet with schedule times, quantity, and notes
+- `PUT /api/patient/medicines/:id` — Update `quantity_remaining`, schedule times, or notes
+- `DELETE /api/patient/medicines/:id` — Remove a medicine from the patient's cabinet
 
+### Patient Medicine Cabinet (`/api/patient`) *(Protected — Patient JWT)*
+- `GET /api/patient/medicines` — Get a m
 ---
 
 ## Getting Started (Backend)
-
+- `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most
+ll saved and scheduled
 1. Install dependencies:
    ```bash
    cd server
