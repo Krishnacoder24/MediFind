@@ -66,14 +66,19 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `POST /api/pharmacy/inventory` — Add a new medicine to the pharmacy's inventory
 - `PUT /api/pharmacy/inventory/:medicineId` — Update stock quantity, `stock_status`, price, or expiry date (scoped to the logged-in pharmacy)
 - `DELETE /api/pharmacy/inventory/:medicineId` — Remove a medicine from the pharmacy's inventory
-- `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
-edicines in the patient's cabinet (supports `?type=scheduled|as_needed|saved`)
+- `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`
+- `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
+
+### Patient Cabinet & Medical History (`/api/patient`) *(Protected — Patient JWT)*
+- `GET /api/patient/medicines` — Get all saved and scheduled medicines in the patient's cabinet (supports `?type=scheduled|as_needed|saved`)
 - `POST /api/patient/medicines` — Add a medicine to the patient's cabinet with schedule times, quantity, and notes
 - `PUT /api/patient/medicines/:id` — Update `quantity_remaining`, schedule times, or notes
 - `DELETE /api/patient/medicines/:id` — Remove a medicine from the patient's cabinet
+- `GET /api/patient/history` — Get all medical conditions in the patient's history
+- `POST /api/patient/history` — Add a disease/condition to the patient's medical history
+- `DELETE /api/patient/history/:id` — Remove a condition from the patient's medical history
+- `GET /api/patient/history/medicines` — Get recommended medicines for all current conditions in the patient's history (via `MedicineDisease`)
 
-### Patient Medicine Cabinet (`/api/patient`) *(Protected — Patient JWT)*
-- `GET /api/patient/medicines` — Get a m
 ---
 
 ## Getting Started (Backend)
