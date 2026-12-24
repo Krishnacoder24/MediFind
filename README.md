@@ -79,11 +79,15 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `DELETE /api/patient/history/:id` — Remove a condition from the patient's medical history
 - `GET /api/patient/history/medicines` — Get recommended medicines for all current conditions in the patient's history (via `MedicineDisease`)
 
+### Alerts (`/api/alerts`) *(Protected — Bearer JWT)*
+- `GET /api/alerts` — Get all alerts for the logged-in user (supports `?unread=true`)
+- `PUT /api/alerts/:id/read` — Mark an alert as read
+- `POST /api/alerts/restock` — Patient sets a restock notification for an out-of-stock medicine *(Patient JWT)*
+
 ---
 
 ## Getting Started (Backend)
-- `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most
-ll saved and scheduled
+
 1. Install dependencies:
    ```bash
    cd server

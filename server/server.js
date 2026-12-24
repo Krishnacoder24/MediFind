@@ -11,6 +11,7 @@ import medicineRoutes from './routes/medicineRoutes.js';
 import prescriptionRoutes from './routes/prescriptionRoutes.js';
 import pharmacyRoutes from "./routes/pharmacyRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
+import alertRoutes from "./routes/alertRoutes.js";
 
 dotenv.config();   // Loading environment variables from .env file
 
@@ -36,6 +37,7 @@ app.use('/api/medicines', medicineRoutes);
 app.use('/api/prescriptions',prescriptionRoutes);
 app.use('/api/patient', patientRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
+app.use('/api/alerts',alertRoutes);
 
 
 
