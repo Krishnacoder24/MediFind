@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "MediFind API",
+    "_postman_id": "a1b2c3d4-5678-4abc-9def-1234567890ab",
+    "description": "Complete Postman collection for the MediFind backend API (Auth, Medicines, Prescriptions, Pharmacy Inventory & Heatmap, Patient Cabinet & History, and Alerts).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "patientToken", "value": "" },
+    { "key": "pharmacyToken", "value": "" },
+    { "key": "medicineId", "value": "6a89f62ad7d3e256283bb5c1" },
+    { "key": "pharmacyId", "value": "6a89f62ad7d3e256283bb5b7" },
+    { "key": "diseaseId", "value": "6a89f62ad7d3e256283bb5e2" },
+    { "key": "cabinetItemId", "value": "" },
+    { "key": "historyId", "value": "" },
+    { "key": "alertId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/medifind"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Patient\",\n  \"email\": \"patient@medifind.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/patient/register"
+          }
+        },
+        {
+          "name": "Login Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"patient@medifind.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/patient/login"
+          }
+        },
+        {
+          "name": "Register Pharmacy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rakesh Patel\",\n  \"email\": \"rakesh@testpharmacy.com\",\n  \"password\": \"password123\",\n  \"pharmacy_name\": \"Test Care Pharmacy\",\n  \"owner_name\": \"Rakesh Patel\",\n  \"license_no\": \"GUJ-TEST-001\",\n  \"address\": \"12, CG Road\",\n  \"city\": \"Ahmedabad\",\n  \"pincode\": \"380009\",\n  \"latitude\": 23.0225,\n  \"longitude\": 72.5714,\n  \"phone_number\": \"9876543210\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/pharmacy/register"
+          }
+        },
+        {
+          "name": "Login Pharmacy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rakesh@testpharmacy.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/pharmacy/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medicines",
+      "item": [
+        {
+          "name": "Search Medicines",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/medicines/search?q=paracetamol&city=Ahmedabad",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "medicines", "search"],
+              "query": [
+                { "key": "q", "value": "paracetamol" },
+                { "key": "city", "value": "Ahmedabad" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Medicine Clinical Info (OpenFDA)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/medicines/{{medicineId}}/info"
+          }
+        },
+        {
+          "name": "Check Drug Interactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/medicines/interactions?drugs=warfarin,aspirin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "medicines", "interactions"],
+              "query": [{ "key": "drugs", "value": "warfarin,aspirin" }]
+            }
+          }
+        },
+        {
+          "name": "Check Nearby Availability",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/medicines/{{medicineId}}/availability?lat=23.02&lng=72.57&radius=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "medicines", "{{medicineId}}", "availability"],
+              "query": [
+                { "key": "lat", "value": "23.02" },
+                { "key": "lng", "value": "72.57" },
+                { "key": "radius", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Identify Medicine Photo (Gemini Vision)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/medicines/identify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prescriptions",
+      "item": [
+        {
+          "name": "Scan Prescription Image (Gemini OCR)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/prescriptions/scan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pharmacy",
+      "item": [
+        {
+          "name": "Get Pharmacy Inventory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "url": "{{baseUrl}}/api/pharmacy/inventory"
+          }
+        },
+        {
+          "name": "Add Medicine to Inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pharmacyToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine_id\": \"{{medicineId}}\",\n  \"quantity_in_stock\": 50,\n  \"price\": 25,\n  \"expiry_date\": \"2027-12-31\",\n  \"low_stock_threshold\": 30\n}"
+            },
+            "url": "{{baseUrl}}/api/pharmacy/inventory"
+          }
+        },
+        {
+          "name": "Update Inventory Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pharmacyToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity_in_stock\": 42,\n  \"price\": 30,\n  \"expiry_date\": \"2028-06-30\"\n}"
+            },
+            "url": "{{baseUrl}}/api/pharmacy/inventory/{{medicineId}}"
+          }
+        },
+        {
+          "name": "Delete Inventory Item",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "url": "{{baseUrl}}/api/pharmacy/inventory/{{medicineId}}"
+          }
+        },
+        {
+          "name": "Bulk Upload Inventory CSV",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/pharmacy/inventory/bulk"
+          }
+        },
+        {
+          "name": "Get Shortage Heatmap (Top 20)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/pharmacy/heatmap?pharmacy_id={{pharmacyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pharmacy", "heatmap"],
+              "query": [{ "key": "pharmacy_id", "value": "{{pharmacyId}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient",
+      "item": [
+        {
+          "name": "Get Patient Medicine Cabinet",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/patient/medicines"
+          }
+        },
+        {
+          "name": "Add Medicine to Cabinet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine_id\": \"{{medicineId}}\",\n  \"type\": \"scheduled\",\n  \"quantity_remaining\": 10,\n  \"low_quantity_threshold\": 5,\n  \"morning_time\": \"08:00\",\n  \"evening_time\": \"20:00\",\n  \"notes\": \"After food\"\n}"
+            },
+            "url": "{{baseUrl}}/api/patient/medicines"
+          }
+        },
+        {
+          "name": "Update Cabinet Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity_remaining\": 3,\n  \"notes\": \"Running low\"\n}"
+            },
+            "url": "{{baseUrl}}/api/patient/medicines/{{cabinetItemId}}"
+          }
+        },
+        {
+          "name": "Delete Cabinet Item",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/patient/medicines/{{cabinetItemId}}"
+          }
+        },
+        {
+          "name": "Get Medical History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/patient/history"
+          }
+        },
+        {
+          "name": "Add Condition to Medical History",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disease_id\": \"{{diseaseId}}\",\n  \"severity\": \"moderate\",\n  \"doctor_name\": \"Dr. Sharma\",\n  \"notes\": \"Seasonal fever\"\n}"
+            },
+            "url": "{{baseUrl}}/api/patient/history"
+          }
+        },
+        {
+          "name": "Get Recommended Medicines for History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/patient/history/medicines"
+          }
+        },
+        {
+          "name": "Remove Condition from Medical History",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/patient/history/{{historyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerts",
+      "item": [
+        {
+          "name": "Get User Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/alerts"
+          }
+        },
+        {
+          "name": "Mark Alert as Read",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/alerts/{{alertId}}/read"
+          }
+        },
+        {
+          "name": "Set Restock Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine_id\": \"{{medicineId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/alerts/restock"
+          }
+        }
+      ]
+    }
+  ]
+}

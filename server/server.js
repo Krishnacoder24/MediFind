@@ -13,11 +13,13 @@ import pharmacyRoutes from "./routes/pharmacyRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import alertRoutes from "./routes/alertRoutes.js";
 import { startInventoryWatcher } from './services/realtimeService.js';
+import { startStockAlertJobs } from './jobs/stockAlertJob.js';
 
 dotenv.config();   // Loading environment variables from .env file
 
 connectDB();   // Connect to MongoDB
 startInventoryWatcher();  
+startStockAlertJobs();
 
 const app = express();
 
