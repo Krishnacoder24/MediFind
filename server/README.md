@@ -282,6 +282,71 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
+## 8. Advance Intimation (`/api/intimations`)
+
+### `POST /api/intimations`
+- **Access:** Protected (Patient JWT)
+- **Body (`application/json`):**
+  ```json
+  {
+    "pharmacy_id": "...",
+    "medicine_id": "...",
+    "quantity_requested": 2,
+    "hold_minutes": 45,
+    "urgency": "urgent",
+    "pickup_by_name": "Ramesh (Neighbor)",
+    "pickup_by_phone": "9876543210"
+  }
+  ```
+- **Response (`201 Created`):** Returns `pickup_code`, `expires_at` (max 90 min), `pharmacy_phone`, and creates an `advance_intimation` `Alert` for the pharmacist.
+
+### `GET /api/intimations/patient`
+- **Access:** Protected (Patient JWT)
+- **Response (`200 OK`):** `{ "count": 1, "intimations": [ ... ] }`
+
+### `GET /api/intimations/pharmacy`
+- **Access:** Protected (Pharmacist JWT)
+- **Response (`200 OK`):** `{ "count": 1, "intimations": [ ... ] }`
+
+### `PUT /api/intimations/:id/status`
+- **Access:** Protected (Pharmacist JWT)
+- **Body (`application/json`):** `{ "status": "confirmed" | "ready" | "collected" | "cancelled", "pickup_code": "1234" }` (`pickup_code` required when `status === "collected"`)
+
+---
+
+## 9. Diseases & AI Symptom Checker (`/api/diseases`)
+
+### `GET /api/diseases?q=fever`
+- **Access:** Public
+- **Response (`200 OK`):** `{ "count": 3, "diseases": [ ... ] }`
+
+### `GET /api/diseases/:id/medicines`
+- **Access:** Public
+- **Response (`200 OK`):** `{ "disease": { ... }, "count": 2, "medicines": [ ... ] }`
+
+### `POST /api/diseases/symptom-check`
+- **Access:** Public
+- **Body (`application/json`):** `{ "symptoms": "I have high temperature, shivering, and body ache" }`
+- **Response (`200 OK`):** `{ "symptoms": "...", "ai_analysis": { "matched_diseases": [...], "advice": "...", "see_doctor_if": "...", "disclaimer": "..." }, "recommended_medicines": [...] }`
+
+---
+
+## 10. Admin (`/api/auth/admin/login` & `/api/admin`)
+
+### `POST /api/auth/admin/login`
+- **Access:** Public (Admin account only)
+- **Body (`application/json`):** `{ "email": "admin@medifind.com", "password": "..." }`
+
+### `GET /api/admin/pharmacies/pending`
+- **Access:** Protected (Admin JWT)
+- **Response (`200 OK`):** `{ "count": 0, "pending_pharmacies": [ ... ] }`
+
+### `PUT /api/admin/pharmacies/:id/verify`
+- **Access:** Protected (Admin JWT)
+- **Body (`application/json`):** `{ "is_verified": true }`
+
+---
+
 ## Background Services & Cron Jobs
 - **Real-Time Inventory Watcher** ([`services/realtimeService.js`](./services/realtimeService.js)): Subscribes to MongoDB Change Streams (`Inventory.watch`) on startup.
 - **Stock Alert Cron Jobs** ([`jobs/stockAlertJob.js`](./jobs/stockAlertJob.js)):

@@ -373,6 +373,133 @@
           }
         }
       ]
+    },
+    {
+      "name": "Advance Intimations",
+      "item": [
+        {
+          "name": "Create Reservation (90-Min Hold)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pharmacy_id\": \"{{pharmacyId}}\",\n  \"medicine_id\": \"{{medicineId}}\",\n  \"quantity_requested\": 2,\n  \"hold_minutes\": 45,\n  \"urgency\": \"urgent\",\n  \"pickup_by_name\": \"Ramesh (Neighbor)\",\n  \"pickup_by_phone\": \"9876543210\"\n}"
+            },
+            "url": "{{baseUrl}}/api/intimations"
+          }
+        },
+        {
+          "name": "Get Patient Reservations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/api/intimations/patient"
+          }
+        },
+        {
+          "name": "Get Pharmacy Incoming Reservations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "url": "{{baseUrl}}/api/intimations/pharmacy"
+          }
+        },
+        {
+          "name": "Update Reservation Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pharmacyToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/intimations/<INTIMATION_ID>/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diseases & AI Symptom Check",
+      "item": [
+        {
+          "name": "Search Diseases / Symptoms",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/diseases?q=fever",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "diseases"],
+              "query": [{ "key": "q", "value": "fever" }]
+            }
+          }
+        },
+        {
+          "name": "Get Medicines for Disease",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/diseases/{{diseaseId}}/medicines"
+          }
+        },
+        {
+          "name": "AI Symptom Checker (Gemini)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptoms\": \"I have high temperature, shivering, and body ache\"\n}"
+            },
+            "url": "{{baseUrl}}/api/diseases/symptom-check"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@medifind.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/admin/login"
+          }
+        },
+        {
+          "name": "Get Pending Pharmacies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" }],
+            "url": "{{baseUrl}}/api/admin/pharmacies/pending"
+          }
+        },
+        {
+          "name": "Verify Pharmacy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_verified\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/pharmacies/<PHARMACY_USER_ID>/verify"
+          }
+        }
+      ]
     }
   ]
 }

@@ -14,6 +14,9 @@ import patientRoutes from "./routes/patientRoutes.js";
 import alertRoutes from "./routes/alertRoutes.js";
 import { startInventoryWatcher } from './services/realtimeService.js';
 import { startStockAlertJobs } from './jobs/stockAlertJob.js';
+import intimationRoutes from "./routes/intimationRoutes.js"; 
+import adminRoutes from "./routes/adminRoutes.js";
+import diseaseRoutes from "./routes/diseaseRoutes.js";
 
 dotenv.config();   // Loading environment variables from .env file
 
@@ -42,8 +45,9 @@ app.use('/api/prescriptions',prescriptionRoutes);
 app.use('/api/patient', patientRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
 app.use('/api/alerts',alertRoutes);
-
-
+app.use('/api/intimations', intimationRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/diseases', diseaseRoutes);
 
 
 // Basic testing purpose

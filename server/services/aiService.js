@@ -113,3 +113,29 @@ export const extractMedicinesFromPrescription = async(imageBuffer,mimeType) =>{
     throw error;  
   }
 };
+
+
+
+
+// @desc Match natural-language symptoms against known diseases in DB using Gemini
+export const analyzeSymptomsWithAI = async (symptomText, knownDiseaseNames) => {
+    try {
+        const ai = getAIClient();
+
+        const systemInstruction = `You are a cautious medical triage assistant. Given a patient's symptoms and a list of known diseases [${knownDiseaseNames.join(", ")}], return ONLY a JSON object: { "matched_diseases": [string], "advice": string, "see_doctor_if": string }. Only include names in matched_diseases that appear in the known diseases list. Keep advice brief and safe.`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: `Patient symptoms: "${symptomText}"`,
+            config: {
+                systemInstruction,
+                responseMimeType: "application/json"
+            }
+        });
+
+        return JSON.parse(response.text);
+    } catch (error) {
+        console.error("Gemini symptom analysis error:", error.message);
+        throw error;
+    }
+};

@@ -34,6 +34,7 @@ export const searchLogger = (req, res, next) => {
             const medicineId =
                 data?.medicine?._id ||
                 data?.local_results?.data?.[0]?._id ||
+                data?.recommended_medicines?.[0]?.medicine_id?._id ||
                 (mongoose.Types.ObjectId.isValid(req.params?.id) ? req.params.id : null);
 
             if (medicineId) {

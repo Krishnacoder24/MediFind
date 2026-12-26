@@ -84,6 +84,22 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `PUT /api/alerts/:id/read` — Mark an alert as read
 - `POST /api/alerts/restock` — Patient sets a restock notification for an out-of-stock medicine *(Patient JWT)*
 
+### Advance Intimation (`/api/intimations`) *(Protected — Bearer JWT)*
+- `POST /api/intimations` — Patient reserves medicine at a pharmacy (max `90` min hold, 4-digit `pickup_code`, optional caregiver/neighbor pickup details, immediate pharmacist `Alert`) *(Patient JWT)*
+- `GET /api/intimations/patient` — Get the patient's reservations *(Patient JWT)*
+- `GET /api/intimations/pharmacy` — Get incoming reservations for the logged-in pharmacy *(Pharmacist JWT)*
+- `PUT /api/intimations/:id/status` — Update reservation status (`confirmed`, `ready`, `collected` with `pickup_code`, `cancelled`) *(Pharmacist JWT)*
+
+### Diseases & AI Symptom Search (`/api/diseases`)
+- `GET /api/diseases?q=fever` — Public disease & symptom catalog search
+- `GET /api/diseases/:id/medicines` — Get recommended medicines for a disease (`MedicineDisease`)
+- `POST /api/diseases/symptom-check` — Natural-language symptom triage via Gemini AI + recommended medicines
+
+### Admin (`/api/admin` & `/api/auth/admin/login`) *(Protected — Admin JWT)*
+- `POST /api/auth/admin/login` — Admin login
+- `GET /api/admin/pharmacies/pending` — List pending pharmacies awaiting verification
+- `PUT /api/admin/pharmacies/:id/verify` — Approve or revoke a pharmacy (`is_verified`)
+
 ### Real-Time Inventory Updates
 - **MongoDB Change Streams** (`server/services/realtimeService.js`) — Watches the `Inventory` collection (`Inventory.watch([], { fullDocument: "updateLookup" })`) and emits real-time events whenever stock is inserted, updated, or deleted.
 

@@ -33,7 +33,29 @@ const advanceIntimationSchema = new mongoose.Schema({
     notes: {
         type: String,
         default: null
-    }
+    },
+    urgency: {
+        type: String,
+        enum: ["normal", "urgent"],
+        default: "normal"
+    },
+    pickup_code: {
+        type: String,
+        required: true
+    },
+    expires_at: {
+        type: Date,
+        required: true
+    },
+    // For elderly/bedridden patients nominating a relative or neighbor
+    pickup_by_name: {
+        type: String,
+        default: null
+    },
+    pickup_by_phone: {
+        type: String,
+        default: null
+    }    
 }, { timestamps: true });
 
 
