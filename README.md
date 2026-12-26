@@ -52,10 +52,10 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `GET /api/auth/me` — Get current logged-in user profile *(Protected — Bearer JWT)*
 
 ### Medicines (`/api/medicines`)
-- `GET /api/medicines/search?q=paracetamol` — Search medicines in MongoDB + OpenFDA (with Indian-to-US drug name synonym mapping)
+- `GET /api/medicines/search?q=paracetamol` — Search medicines in MongoDB + OpenFDA (with Indian-to-US drug name synonym mapping; auto-logged to `SearchLog` via `searchLogger`)
 - `GET /api/medicines/:id/info` — Get medicine details + OpenFDA clinical info (`purpose`, `dosage`, `warnings`, `drug_interactions`, `pregnancy_or_breastfeeding`, `storage_and_handling`)
 - `GET /api/medicines/interactions?drugs=paracetamol,ibuprofen` — Check drug-drug interactions across medicine pairs via OpenFDA with `minor` / `moderate` / `major` severity labels
-- `GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5` — Find nearby pharmacies stocking a medicine using the Haversine formula, sorted nearest-first with `stock_status`
+- `GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5` — Find nearby pharmacies stocking a medicine using the Haversine formula, sorted nearest-first with `stock_status` *(auto-logged to `SearchLog` via `searchLogger`)*
 - `POST /api/medicines/identify` — Identify a medicine from an uploaded packaging photo (`multipart/form-data`, `image`) via Gemini Vision and match against the `Medicine` database
 
 ### Prescriptions (`/api/prescriptions`)

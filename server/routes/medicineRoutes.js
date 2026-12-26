@@ -1,24 +1,28 @@
 import express from 'express'
 import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability, identifyMedicine } from '../controllers/medicineController.js';
 import upload from '../middleware/uploadMiddleware.js';
+import { searchLogger } from '../middleware/searchLogger.js';
 
 
 // Create a mini express app just for medicine routes
 const router = express.Router();
 
 // Medicines Routes
-// GET /api/medicines/search?q=paracetamol
-router.get('/search', searchMedicines)
+
 // GET /api/medicines/:id/info
 router.get('/:id/info', getMedicineInfo)
 
 // GET /api/medicines/interactins?drugs=paracetoml,ibuprofen
 router.get('/interactions',checkDrugInteractions);
 
-// GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius_km=5
-router.get('/:id/availability',getMedicineAvailability);
 
 // POST /api/medicines/identify
 router.post('/identify', upload.single('image'), identifyMedicine);
+
+// GET /api/medicines/search?q=paracetamol
+router.get('/search', searchLogger, searchMedicines);
+
+// GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5
+router.get('/:id/availability', searchLogger, getMedicineAvailability);
 
 export default router;
