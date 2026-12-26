@@ -6,6 +6,7 @@ import csv from "csv-parser";
 import { buffer } from "stream/consumers";
 import SearchLog from "../models/searchLogModel.js"
 import Pharmacy from "../models/pharmacyModel.js"
+import { generateReorderAdvisory } from "../services/aiService.js";
 
 // Compute readable stock_status from Inventory fields
 const getStockStatus = (item) =>{
@@ -437,5 +438,102 @@ export const getShortageHeatmap = async(req,res) =>{
   catch(error){
     console.error("getShortageHeatmap error:",error.message);
     res.status(500).json({message:"Server Error"});
+  }
+};
+
+// @desc Agentic Pharmacist Reorder & Demand Advisor (Read-only summary; pharmacist decides)
+// @route GET /api/pharmacy/advisor
+// @access Protected (Pharmacist only)
+export const getReorderAdvisor = async (req, res) => {
+  try {
+    const pharmacy = await Pharmacy.findById(req.user.pharmacy_id).select("name city pincode");
+    if (!pharmacy) {
+      return res.status(404).json({ message: "Pharmacy not found" });
+    }
+
+    const sixtyDaysFromNow = new Date();
+    sixtyDaysFromNow.setDate(sixtyDaysFromNow.getDate() + 60);
+
+    const [inventoryRecords, topSearches] = await Promise.all([
+      Inventory.find({ pharmacy_id: pharmacy._id }).populate("medicine_id", "name generic_name strength"),
+      SearchLog.aggregate([
+        {
+          $match: {
+            $or: [{ pincode: pharmacy.pincode }, { city: new RegExp(`^${pharmacy.city}$`, "i") }]
+          }
+        },
+        {
+          $group: {
+            _id: "$medicine_id",
+            search_count: { $sum: 1 },
+            unmet_demand_count: { $sum: { $cond: [{ $eq: ["$found_nearby", false] }, 1, 0] } }
+          }
+        },
+        { $sort: { search_count: -1 } },
+        { $limit: 20 },
+        { $lookup: { from: "medicines", localField: "_id", foreignField: "_id", as: "medicine" } },
+        { $unwind: "$medicine" }
+      ])
+    ]);
+
+    const invMap = new Map();
+    const urgentRestock = [];
+    const expiringSoon = [];
+
+    for (const inv of inventoryRecords) {
+      if (!inv.medicine_id) continue;
+      invMap.set(inv.medicine_id._id.toString(), inv);
+
+      if (inv.quantity_in_stock <= inv.low_stock_threshold) {
+        urgentRestock.push({
+          medicine_id: inv.medicine_id._id,
+          name: inv.medicine_id.name,
+          strength: inv.medicine_id.strength,
+          quantity_in_stock: inv.quantity_in_stock,
+          low_stock_threshold: inv.low_stock_threshold
+        });
+      }
+
+      if (inv.expiry_date && new Date(inv.expiry_date) <= sixtyDaysFromNow && inv.quantity_in_stock > 0) {
+        expiringSoon.push({
+          medicine_id: inv.medicine_id._id,
+          name: inv.medicine_id.name,
+          quantity_in_stock: inv.quantity_in_stock,
+          expiry_date: inv.expiry_date
+        });
+      }
+    }
+
+    const newOpportunities = topSearches
+      .filter((s) => {
+        const inv = invMap.get(s._id.toString());
+        return !inv || !inv.is_available || inv.quantity_in_stock <= 0;
+      })
+      .map((s) => ({
+        medicine_id: s._id,
+        name: s.medicine.name,
+        strength: s.medicine.strength,
+        search_count: s.search_count,
+        unmet_demand_count: s.unmet_demand_count
+      }));
+
+    const aiAdvisory = await generateReorderAdvisory(
+      pharmacy.name,
+      urgentRestock,
+      newOpportunities,
+      expiringSoon
+    );
+
+    res.status(200).json({
+      pharmacy: { _id: pharmacy._id, name: pharmacy.name, city: pharmacy.city },
+      ai_summary: aiAdvisory,
+      urgent_restock: urgentRestock,
+      new_demand_opportunities: newOpportunities,
+      expiring_soon: expiringSoon,
+      note: "Advisory summary only — review and decide which items to order."
+    });
+  } catch (error) {
+    console.error("getReorderAdvisor error:", error.message);
+    res.status(500).json({ message: "Server Error" });
   }
 };

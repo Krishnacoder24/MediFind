@@ -169,18 +169,14 @@ Authorization: Bearer <JWT_TOKEN>
   ```json
   {
     "total_extracted": 2,
-    "results": [
-      {
-        "requested_name": "Paracetamol",
-        "found_in_db": true,
-        "medicine": { "_id": "...", "name": "Paracetamol", "generic_name": "Acetaminophen", "strength": "500mg" },
-        "availability_status": "in_stock",
-        "available_pharmacies_count": 10,
-        "pharmacies": [ ... ]
-      }
-    ]
+    "results": [ ... ]
   }
   ```
+
+### `POST /api/prescriptions/plan?lat=23.02&lng=72.57&radius=15`
+- **Access:** Public
+- **Body (`multipart/form-data`):** `image` (max 8 medicines extracted)
+- **Response (`200 OK`):** Returns `interactions`, `stops_needed`, and fewest-stops `pickup_plan` (read-only; patient confirms via `POST /api/intimations`).
 
 ---
 
@@ -222,6 +218,10 @@ Authorization: Bearer <JWT_TOKEN>
     "heatmap": [ { "medicine_id": "...", "name": "Metformin", "search_count": 16, "unmet_demand_count": 6, "stocked_by_pharmacy": true, "quantity_in_stock": 190 } ]
   }
   ```
+
+### `GET /api/pharmacy/advisor`
+- **Access:** Protected (Pharmacist JWT)
+- **Response (`200 OK`):** Returns `ai_summary`, `urgent_restock`, `new_demand_opportunities`, and `expiring_soon` (advisory only).
 
 ---
 
@@ -344,6 +344,14 @@ Authorization: Bearer <JWT_TOKEN>
 ### `PUT /api/admin/pharmacies/:id/verify`
 - **Access:** Protected (Admin JWT)
 - **Body (`application/json`):** `{ "is_verified": true }`
+
+### `GET /api/admin/medicines/pending` & `PUT /api/admin/medicines/:id/approve`
+- **Access:** Protected (Admin JWT)
+- **Purpose:** View AI-enriched `PendingMedicine` drafts and 1-click approve (`{ "action": "approve" }`) or reject (`{ "action": "reject" }`).
+
+### `GET /api/admin/interactions/pending` & `PUT /api/admin/interactions/:id/verify`
+- **Access:** Protected (Admin JWT)
+- **Purpose:** Review flagged `DrugInteraction` records (`minor` or AI confidence `< 80%`) and verify or override `severity`.
 
 ---
 

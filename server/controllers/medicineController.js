@@ -3,7 +3,8 @@ import { fetchFromOpenFDA } from "../services/openFdaService.js"
 import { fetchMedicineInfo,checkPairInteraction } from "../services/fdaService.js";
 import mongoose from "mongoose";
 import Inventory from "../models/inventoryModel.js";
-import  {identifyMedicineFromImage} from "../services/aiService.js"
+import  {identifyMedicineFromImage, suggestMedicineEnrichment} from "../services/aiService.js"
+import PendingMedicine from "../models/pendingMedicineModel.js";
 
 // @desc Search medicines by name or generic_name
 // @route GET /api/medicines/search?q=paracetamol
@@ -310,11 +311,54 @@ export const identifyMedicine = async(req,res)=>{
             ]
         }).limit(5);
 
+        let pendingReview = null;
+
+        // If unmatched in DB, let AI + OpenFDA pre-fill a PendingMedicine draft for 1-click admin approval
+        if (matches.length === 0) {
+            const existingPending = await PendingMedicine.findOne({
+                detected_name: { $regex: `^${aiResult.name.trim()}$`, $options: "i" },
+                status: "pending"
+            });
+
+            if (existingPending) {
+                pendingReview = existingPending;
+            } else {
+                const enriched = await suggestMedicineEnrichment(aiResult);
+                const lookupName = enriched.suggested_generic_name || aiResult.name;
+                const fdaMatches = await fetchFromOpenFDA(lookupName);
+                const fdaFirst = fdaMatches[0] || {};
+
+                pendingReview = await PendingMedicine.create({
+                    detected_name: aiResult.name,
+                    suggested_generic_name: enriched.suggested_generic_name || fdaFirst.generic_name || null,
+                    brand_name: aiResult.name,
+                    manufacturer: aiResult.manufacturer || fdaFirst.manufacturer || null,
+                    category: enriched.category || "Other",
+                    dosage_form: enriched.dosage_form || "Tablet",
+                    strength: aiResult.dosage || null,
+                    side_effects: Array.isArray(fdaFirst.side_effects) ? fdaFirst.side_effects.slice(0, 10) : [],
+                    contraindications: Array.isArray(fdaFirst.contraindications) ? fdaFirst.contraindications.slice(0, 10) : [],
+                    usage_instructions: fdaFirst.usage_instructions || null,
+                    ai_confidence: enriched.confidence ?? 0,
+                    ai_reason: enriched.reason || null,
+                    source: "identify",
+                    status: "pending"
+                });
+            }
+        }
+
         res.status(200).json({
             identified: aiResult,
             matches_found:matches.length,
             medicines:matches,
-            availability_trigger: matches.length > 0? `/api/medicines/${matches[0]._id}/availability`: null
+            availability_trigger: matches.length > 0? `/api/medicines/${matches[0]._id}/availability`: null,
+            pending_review: pendingReview ? {
+                id: pendingReview._id,
+                status: pendingReview.status,
+                suggested_generic_name: pendingReview.suggested_generic_name,
+                ai_confidence: pendingReview.ai_confidence,
+                message: "Medicine not in catalog yet; AI draft queued for admin approval."
+            } : null
         });
     }
     catch(error){

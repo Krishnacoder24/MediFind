@@ -169,6 +169,17 @@
             },
             "url": "{{baseUrl}}/api/prescriptions/scan"
           }
+        },
+        {
+          "name": "Prescription-to-Pickup Plan (Agentic)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/prescriptions/plan?lat=23.02&lng=72.57&radius=15"
+          }
         }
       ]
     },
@@ -244,6 +255,14 @@
               "path": ["api", "pharmacy", "heatmap"],
               "query": [{ "key": "pharmacy_id", "value": "{{pharmacyId}}" }]
             }
+          }
+        },
+        {
+          "name": "Get Reorder & Demand Advisor (Agentic)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pharmacyToken}}" }],
+            "url": "{{baseUrl}}/api/pharmacy/advisor"
           }
         }
       ]
@@ -497,6 +516,46 @@
               "raw": "{\n  \"is_verified\": true\n}"
             },
             "url": "{{baseUrl}}/api/admin/pharmacies/<PHARMACY_USER_ID>/verify"
+          }
+        },
+        {
+          "name": "Get Pending AI Medicines",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" }],
+            "url": "{{baseUrl}}/api/admin/medicines/pending"
+          }
+        },
+        {
+          "name": "Approve Pending AI Medicine",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"approve\"\n}" },
+            "url": "{{baseUrl}}/api/admin/medicines/<PENDING_MEDICINE_ID>/approve"
+          }
+        },
+        {
+          "name": "Get Pending AI Interactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" }],
+            "url": "{{baseUrl}}/api/admin/interactions/pending"
+          }
+        },
+        {
+          "name": "Verify AI Interaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer <ADMIN_TOKEN>" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"severity\": \"moderate\"\n}" },
+            "url": "{{baseUrl}}/api/admin/interactions/<INTERACTION_ID>/verify"
           }
         }
       ]

@@ -60,6 +60,7 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 
 ### Prescriptions (`/api/prescriptions`)
 - `POST /api/prescriptions/scan` — Scan a handwritten or printed doctor's prescription image (`multipart/form-data`, `image`) via Gemini Vision and check pharmacy stock availability for all extracted medicines in parallel (`Promise.all`)
+- `POST /api/prescriptions/plan?lat=23.02&lng=72.57&radius=15` — Agentic Prescription-to-Pickup plan (max 8 medicines): OCR + interaction check + fewest-stops pharmacy plan (read-only)
 
 ### Pharmacy Inventory (`/api/pharmacy`) *(Protected — Pharmacist JWT)*
 - `GET /api/pharmacy/inventory` — Get all medicines in the logged-in pharmacy's inventory with `stock_status`
@@ -68,6 +69,7 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `DELETE /api/pharmacy/inventory/:medicineId` — Remove a medicine from the pharmacy's inventory
 - `POST /api/pharmacy/inventory/bulk` — Bulk upsert inventory via CSV (`multipart/form-data`, `file` with `medicine_name, stock_status, quantity`) using `csv-parser` and `bulkWrite`
 - `GET /api/pharmacy/heatmap?pharmacy_id=xxx` — Get top 20 most-searched medicines in the pharmacy's city/pincode (`SearchLog` aggregation) joined with `Inventory` stock status
+- `GET /api/pharmacy/advisor` — Agentic Pharmacist Reorder & Demand Advisor (advisory summary of low-stock, expiring-soon, and unmet-demand items)
 
 ### Patient Cabinet & Medical History (`/api/patient`) *(Protected — Patient JWT)*
 - `GET /api/patient/medicines` — Get all saved and scheduled medicines in the patient's cabinet (supports `?type=scheduled|as_needed|saved`)
@@ -97,8 +99,12 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 
 ### Admin (`/api/admin` & `/api/auth/admin/login`) *(Protected — Admin JWT)*
 - `POST /api/auth/admin/login` — Admin login
-- `GET /api/admin/pharmacies/pending` — List pending pharmacies awaiting verification
+- `GET /api/admin/pharmacies/pending` — List pending pharmacies with automated `pre_screen` risk summary
 - `PUT /api/admin/pharmacies/:id/verify` — Approve or revoke a pharmacy (`is_verified`)
+- `GET /api/admin/medicines/pending` — List AI-enriched unmatched medicines awaiting 1-click approval
+- `PUT /api/admin/medicines/:id/approve` — 1-click approve or reject a `PendingMedicine` draft into `Medicine`
+- `GET /api/admin/interactions/pending` — List drug interactions flagged for review (`minor` or AI confidence `< 80%`)
+- `PUT /api/admin/interactions/:id/verify` — Verify or override a flagged `DrugInteraction` severity
 
 ### Real-Time Inventory Updates
 - **MongoDB Change Streams** (`server/services/realtimeService.js`) — Watches the `Inventory` collection (`Inventory.watch([], { fullDocument: "updateLookup" })`) and emits real-time events whenever stock is inserted, updated, or deleted.

@@ -8,6 +8,9 @@ import PharmacyUser from "../models/pharmacyUserModel.js";
 import "../models/patientModel.js";
 import "../models/pharmacyModel.js";
 import "../models/medicineModel.js";
+import "../models/diseaseModel.js";
+import PatientMedicalHistory from "../models/patientMedicalHistoryModel.js";
+import { expireOldIntimations } from "../controllers/intimationController.js";
 
 // Create Nodemailer transporter only if EMAIL_USER & EMAIL_PASS are set in .env
 const getMailTransporter = () => {
@@ -48,6 +51,8 @@ const sendLowStockEmail = async (toEmail, patientName, medicineName, remainingQt
 // Job 1: Check PatientMedicine where quantity_remaining <= low_quantity_threshold
 export const checkPatientLowStock = async () => {
     try {
+        await expireOldIntimations();
+
         const lowItems = await PatientMedicine.find({
             is_active: true,
             $expr: { $lte: ["$quantity_remaining", "$low_quantity_threshold"] }
@@ -72,6 +77,15 @@ export const checkPatientLowStock = async () => {
             });
             if (existingAlert) continue;
 
+            // Check patient's current medical conditions for chronic-care context
+            const activeHistory = await PatientMedicalHistory.find({
+                patient_id: item.patient_id._id,
+                is_current: true
+            }).populate("disease_id", "name");
+            const conditionNames = activeHistory
+                .map((h) => h.disease_id?.name)
+                .filter(Boolean);
+
             // Find up to 3 pharmacies stocking this medicine
             const availableAt = await Inventory.find({
                 medicine_id: item.medicine_id._id,
@@ -82,13 +96,18 @@ export const checkPatientLowStock = async () => {
                 .limit(3);
 
             const validPharmacies = availableAt.filter((inv) => inv.pharmacy_id);
+            const topPharmacy = validPharmacies[0]?.pharmacy_id;
+            const conditionTag = conditionNames.length > 0 ? ` (linked to ${conditionNames.join(", ")})` : "";
+            const refillDraft = topPharmacy
+                ? ` Suggested refill: Reserve at ${topPharmacy.name}? (Confirm via POST /api/intimations)`
+                : "";
 
             await Alert.create({
                 receiver_id: user._id,
                 medicine_id: item.medicine_id._id,
-                pharmacy_id: validPharmacies[0]?.pharmacy_id?._id || null,
+                pharmacy_id: topPharmacy?._id || null,
                 alert_type: "low_stock_patient",
-                message: `Low stock for ${item.medicine_id.name} (${item.quantity_remaining} left). Available at ${validPharmacies.length} pharmacies.`
+                message: `Low stock for ${item.medicine_id.name} (${item.quantity_remaining} left)${conditionTag}.${refillDraft}`
             });
 
             await sendLowStockEmail(

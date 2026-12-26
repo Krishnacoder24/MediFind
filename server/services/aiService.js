@@ -139,3 +139,92 @@ export const analyzeSymptomsWithAI = async (symptomText, knownDiseaseNames) => {
         throw error;
     }
 };
+
+// @desc Agent helper: infer generic name & category for an unmatched medicine brand
+export const suggestMedicineEnrichment = async (detected) => {
+    try {
+        const ai = getAIClient();
+        const systemInstruction = `You are a pharmaceutical catalog assistant. Given a medicine packaging extraction (name, manufacturer, dosage), identify its standard generic drug name and category. Return ONLY a JSON object: { "suggested_generic_name": string|null, "category": "Antibiotic"|"Painkiller"|"Antacid"|"Antidiabetic"|"Antihypertensive"|"Antihistamine"|"Vitamin"|"Supplement"|"Other", "dosage_form": "Tablet"|"Capsule"|"Syrup"|"Injection"|"Cream"|"Drops"|"Inhaler"|"Suppository"|"Other", "confidence": number (0-100), "reason": string }.`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: `Detected packaging: ${JSON.stringify(detected)}`,
+            config: {
+                systemInstruction,
+                responseMimeType: "application/json"
+            }
+        });
+
+        return JSON.parse(response.text);
+    } catch (error) {
+        console.error("Gemini medicine enrichment error:", error.message);
+        return {
+            suggested_generic_name: null,
+            category: "Other",
+            dosage_form: "Tablet",
+            confidence: 0,
+            reason: "AI enrichment unavailable"
+        };
+    }
+};
+
+// @desc Agent helper: classify OpenFDA drug interaction text with confidence score
+export const classifyInteractionWithAI = async (drugA, drugB, interactionExcerpt) => {
+    try {
+        const ai = getAIClient();
+        const systemInstruction = `You are a clinical pharmacology assistant. Classify the drug interaction severity between two medicines based ONLY on the provided OpenFDA excerpt. Return ONLY a JSON object: { "severity": "minor"|"moderate"|"major", "confidence": number (0-100), "reason": string }. Be conservative: if uncertain between minor and moderate, choose moderate.`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: `Drugs: ${drugA} + ${drugB}\nOpenFDA Excerpt: "${interactionExcerpt}"`,
+            config: {
+                systemInstruction,
+                responseMimeType: "application/json"
+            }
+        });
+
+        return JSON.parse(response.text);
+    } catch (error) {
+        console.error("Gemini interaction classification error:", error.message);
+        return {
+            severity: "moderate",
+            confidence: 0,
+            reason: "AI classification failed; defaulted conservatively to moderate for review"
+        };
+    }
+};
+
+// @desc Agent helper: generate an advisory reorder summary for a pharmacist
+export const generateReorderAdvisory = async (pharmacyName, urgentRestock, newOpportunities, expiringSoon) => {
+    try {
+        const ai = getAIClient();
+        const systemInstruction = `You are a pharmacy inventory advisor. Summarize what the pharmacist should consider reordering or discounting based ONLY on the provided data. Return ONLY a JSON object: { "headline": string, "recommendations": [string] }. Keep it concise (max 4 bullet points). Remember: you are advisory only, never place orders.`;
+
+        const payload = {
+            pharmacy: pharmacyName,
+            urgent_restock: urgentRestock.slice(0, 5),
+            high_demand_not_stocked: newOpportunities.slice(0, 5),
+            expiring_within_60_days: expiringSoon.slice(0, 5)
+        };
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: JSON.stringify(payload),
+            config: {
+                systemInstruction,
+                responseMimeType: "application/json"
+            }
+        });
+
+        return JSON.parse(response.text);
+    } catch (error) {
+        console.error("Gemini reorder advisory error:", error.message);
+        return {
+            headline: `${urgentRestock.length} low-stock items and ${newOpportunities.length} high-demand opportunities found.`,
+            recommendations: [
+                urgentRestock.length > 0 ? `Prioritize restocking ${urgentRestock[0].name} (${urgentRestock[0].quantity_in_stock} left).` : "No urgent low-stock items.",
+                newOpportunities.length > 0 ? `Consider stocking ${newOpportunities[0].name} (${newOpportunities[0].search_count} local searches).` : "All top searched items are stocked."
+            ]
+        };
+    }
+};
