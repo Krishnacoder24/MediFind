@@ -84,6 +84,9 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `PUT /api/alerts/:id/read` — Mark an alert as read
 - `POST /api/alerts/restock` — Patient sets a restock notification for an out-of-stock medicine *(Patient JWT)*
 
+### Real-Time Inventory Updates
+- **MongoDB Change Streams** (`server/services/realtimeService.js`) — Watches the `Inventory` collection (`Inventory.watch([], { fullDocument: "updateLookup" })`) and emits real-time events whenever stock is inserted, updated, or deleted.
+
 ---
 
 ## Getting Started (Backend)

@@ -12,10 +12,12 @@ import prescriptionRoutes from './routes/prescriptionRoutes.js';
 import pharmacyRoutes from "./routes/pharmacyRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import alertRoutes from "./routes/alertRoutes.js";
+import { startInventoryWatcher } from './services/realtimeService.js';
 
 dotenv.config();   // Loading environment variables from .env file
 
 connectDB();   // Connect to MongoDB
+startInventoryWatcher();  
 
 const app = express();
 
