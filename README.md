@@ -33,9 +33,11 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 ---
 
 ## Tech Stack
+- **Frontend:** React, Vite, Tailwind CSS, React Router, Axios, Leaflet (`react-leaflet`), Recharts, i18next
 - **Backend:** Node.js (ES Modules), Express 5, MongoDB & Mongoose
 - **Auth & Security:** JWT (`jsonwebtoken`), `bcryptjs`, `helmet`, `cors`, `morgan`
 - **External APIs & AI:** OpenFDA Drug Label API, Google Gemini SDK (`@google/genai`)
+- **Real-Time:** MongoDB Change Streams + Server-Sent Events (SSE)
 
 ---
 
@@ -54,8 +56,10 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 ### Medicines (`/api/medicines`)
 - `GET /api/medicines/search?q=paracetamol` — Search medicines in MongoDB + OpenFDA (with Indian-to-US drug name synonym mapping; auto-logged to `SearchLog` via `searchLogger`)
 - `GET /api/medicines/:id/info` — Get medicine details + OpenFDA clinical info (`purpose`, `dosage`, `warnings`, `drug_interactions`, `pregnancy_or_breastfeeding`, `storage_and_handling`)
+- `GET /api/medicines/:id/explain` — Get a plain-English patient explanation of the medicine powered by Gemini AI
 - `GET /api/medicines/interactions?drugs=paracetamol,ibuprofen` — Check drug-drug interactions across medicine pairs via OpenFDA with `minor` / `moderate` / `major` severity labels
 - `GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5` — Find nearby pharmacies stocking a medicine using the Haversine formula, sorted nearest-first with `stock_status` *(auto-logged to `SearchLog` via `searchLogger`)*
+- `GET /api/medicines/:id/stream` — Server-Sent Events (SSE) stream pushing live `Inventory` stock changes for a medicine from MongoDB Change Streams
 - `POST /api/medicines/identify` — Identify a medicine from an uploaded packaging photo (`multipart/form-data`, `image`) via Gemini Vision and match against the `Medicine` database
 
 ### Prescriptions (`/api/prescriptions`)
@@ -107,11 +111,24 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
 - `PUT /api/admin/interactions/:id/verify` — Verify or override a flagged `DrugInteraction` severity
 
 ### Real-Time Inventory Updates
-- **MongoDB Change Streams** (`server/services/realtimeService.js`) — Watches the `Inventory` collection (`Inventory.watch([], { fullDocument: "updateLookup" })`) and emits real-time events whenever stock is inserted, updated, or deleted.
+- **MongoDB Change Streams + SSE** (`server/services/realtimeService.js`) — Watches the `Inventory` collection (`Inventory.watch([], { fullDocument: "updateLookup" })`) and streams real-time stock updates to the frontend map via `/api/medicines/:id/stream`.
 
 ---
 
-## Getting Started (Backend)
+## Frontend Web App (`/client`)
+
+Built with **React + Vite + Tailwind CSS**, Axios interceptors (JWT auth & global 401 handling), and `ProtectedRoute` guards:
+
+- **Landing Page (`/`):** Hero search bar, photo upload shortcut, 3-step workflow, stats, and medical disclaimer.
+- **Medicine Search (`/search`):** Live search results with loading skeletons, category badges, and prescription-required indicators.
+- **Medicine Info (`/medicines/:id`):** Combined MongoDB + OpenFDA clinical details, Gemini **"Explain simply"** plain-English toggle, **"Add to My Cabinet"** modal, and quick links to availability & interaction checks.
+- **Live Availability Map (`/medicines/:id/availability`):** Split-screen pharmacy list + interactive Leaflet map with browser geolocation (plus Ahmedabad demo fallback), radius filter (`1` / `5` / `10` / `20 km`) with search ring, color-coded price/stock pins, Call & Google Maps Directions actions, and live SSE stock updates.
+
+---
+
+## Getting Started
+
+### Backend (`/server`)
 
 1. Install dependencies:
    ```bash
@@ -129,7 +146,23 @@ The full Entity Relationship (ER) model for MediFind — including all 13 entiti
    ```bash
    node seed.js
    ```
-4. Start the development server:
+4. Start the backend server:
+   ```bash
+   npm start
+   ```
+
+### Frontend (`/client`)
+
+1. Install dependencies:
+   ```bash
+   cd client
+   npm install
+   ```
+2. (Optional) Configure `client/.env`:
+   ```env
+   VITE_API_URL=http://localhost:5000/api
+   ```
+3. Start the Vite development server:
    ```bash
    npm run dev
    ```
