@@ -3,7 +3,7 @@ import { fetchFromOpenFDA } from "../services/openFdaService.js"
 import { fetchMedicineInfo,checkPairInteraction } from "../services/fdaService.js";
 import mongoose from "mongoose";
 import Inventory from "../models/inventoryModel.js";
-import  {identifyMedicineFromImage, suggestMedicineEnrichment} from "../services/aiService.js"
+import  {identifyMedicineFromImage, suggestMedicineEnrichment,explainMedicineSimplyWithAI} from "../services/aiService.js"
 import PendingMedicine from "../models/pendingMedicineModel.js";
 
 // @desc Search medicines by name or generic_name
@@ -258,7 +258,9 @@ export const getMedicineAvailability = async(req,res) =>{
                     opening_time: pharmacy.opening_time,
                     closing_time: pharmacy.closing_time,
                     address: pharmacy.address,
-                    city: pharmacy.city
+                    city: pharmacy.city,
+                    latitude: pharmacy.latitude,
+                    longitude: pharmacy.longitude,
                 };
            })
            .filter((entry)=> entry.distance<=radius)
@@ -364,5 +366,38 @@ export const identifyMedicine = async(req,res)=>{
     catch(error){
         console.error("IdentifyMedicine error",error.message);
         res.status(500).json({message:"Server Error"});
+    }
+};
+
+
+
+
+
+// @desc Get plain-English medicine explanation via Gemini AI
+// @route GET /api/medicines/:id/explain
+// @access Public
+export const explainMedicineSimply = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid medicine ID" });
+        }
+
+        const medicine = await Medicine.findById(id);
+        if (!medicine) {
+            return res.status(404).json({ message: "Medicine not found in Medifind database" });
+        }
+
+        const clinicalInfo = await fetchMedicineInfo(medicine.generic_name || medicine.name);
+        const simple = await explainMedicineSimplyWithAI(medicine, clinicalInfo);
+
+        res.status(200).json({
+            medicine_id: medicine._id,
+            name: medicine.name,
+            simple_explanation: simple
+        });
+    } catch (error) {
+        console.error("explainMedicineSimply error:", error.message);
+        res.status(500).json({ message: "Server Error" });
     }
 };

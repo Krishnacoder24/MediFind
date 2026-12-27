@@ -228,3 +228,30 @@ export const generateReorderAdvisory = async (pharmacyName, urgentRestock, newOp
         };
     }
 };
+
+
+
+
+
+
+// @desc Convert technical OpenFDA medicine info into plain, patient-friendly English using Gemini
+export const explainMedicineSimplyWithAI = async (medicine, clinicalInfo) => {
+    try {
+        const ai = getAIClient();
+        const systemInstruction = `You are a helpful pharmacist explaining medicine info to a patient in simple, everyday English. Return ONLY a JSON object: { "what_it_treats": string, "how_to_take": string, "side_effects": { "common": [string], "serious": [string], "rare": [string] }, "food_warnings": [string], "pregnancy_safety": string, "storage_tip": string }. Keep sentences short and clear.`;
+
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: JSON.stringify({ medicine, clinical_info: clinicalInfo }),
+            config: {
+                systemInstruction,
+                responseMimeType: "application/json"
+            }
+        });
+
+        return JSON.parse(response.text);
+    } catch (error) {
+        console.error("Gemini explain medicine error:", error.message);
+        throw error;
+    }
+};

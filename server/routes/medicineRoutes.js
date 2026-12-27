@@ -1,7 +1,9 @@
 import express from 'express'
-import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability, identifyMedicine } from '../controllers/medicineController.js';
+import { searchMedicines, getMedicineInfo,checkDrugInteractions, getMedicineAvailability, identifyMedicine,explainMedicineSimply } from '../controllers/medicineController.js';
 import upload from '../middleware/uploadMiddleware.js';
 import { searchLogger } from '../middleware/searchLogger.js';
+import { streamMedicineAvailability } from '../services/realtimeService.js';
+
 
 
 // Create a mini express app just for medicine routes
@@ -23,6 +25,9 @@ router.post('/identify', upload.single('image'), identifyMedicine);
 router.get('/search', searchLogger, searchMedicines);
 
 // GET /api/medicines/:id/availability?lat=23.02&lng=72.57&radius=5
-router.get('/:id/availability', searchLogger, getMedicineAvailability);
+router.get('/:id/availability', searchLogger, getMedicineAvailability)// SSE for real-time updates;
+
+
+router.get('/:id/stream', streamMedicineAvailability);
 
 export default router;
