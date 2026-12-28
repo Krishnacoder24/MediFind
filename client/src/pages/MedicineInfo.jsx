@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
     checkDrugInteractions,
     explainMedicineSimply,
@@ -10,6 +10,9 @@ import { addPatientMedicine } from "../services/patientService";
 export default function MedicineInfo() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    const preloadedAvailability = location.state?.availability || null;
+    const identifiedFromPhoto = location.state?.identified || null;
 
     const [medicine, setMedicine] = useState(null);
     const [clinicalInfo, setClinicalInfo] = useState(null);
@@ -142,6 +145,27 @@ export default function MedicineInfo() {
 
     return (
         <div className="max-w-4xl mx-auto px-6 py-10 space-y-6">
+            {identifiedFromPhoto && (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-sm text-emerald-900">
+                        <span className="font-bold">📸 Identified from photo:</span>{" "}
+                        {identifiedFromPhoto.name}
+                        {preloadedAvailability && (
+                            <span className="ml-2 text-emerald-700 font-medium">
+                                · {preloadedAvailability.count} pharmacies found within{" "}
+                                {preloadedAvailability.location?.radius_km || 5} km
+                            </span>
+                        )}
+                    </div>
+                    <button
+                        onClick={() => navigate(`/medicines/${id}/availability`)}
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                    >
+                        View Live Map →
+                    </button>
+                </div>
+            )}
+
             {/* Header Card */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4">

@@ -123,6 +123,8 @@ Built with **React + Vite + Tailwind CSS**, Axios interceptors (JWT auth & globa
 - **Medicine Search (`/search`):** Live search results with loading skeletons, category badges, and prescription-required indicators.
 - **Medicine Info (`/medicines/:id`):** Combined MongoDB + OpenFDA clinical details, Gemini **"Explain simply"** plain-English toggle, **"Add to My Cabinet"** modal, and quick links to availability & interaction checks.
 - **Live Availability Map (`/medicines/:id/availability`):** Split-screen pharmacy list + interactive Leaflet map with browser geolocation (plus Ahmedabad demo fallback), radius filter (`1` / `5` / `10` / `20 km`) with search ring, color-coded price/stock pins, Call & Google Maps Directions actions, and live SSE stock updates.
+- **Photo Identification & Prescription Scan (`/identify`):** Drag-and-drop or camera upload for medicine strip photos (auto-identifies via Gemini Vision, pre-loads nearby availability, or offers a fallback name search) plus a separate Prescription Scan tab that extracts all medicines, shows stock status & nearest pharmacy, and lets patients bulk-add them to their cabinet.
+- **Patient Registration (`/patient/register`):** Validated sign-up form (name, email, 10-digit phone, password, city, pincode, preferred language) that stores the returned 7-day JWT and redirects directly to the patient dashboard.
 
 ---
 

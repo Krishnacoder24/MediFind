@@ -10,7 +10,7 @@ export const registerPatient = async (req, res) => {
 
     try {
         // Extract data from the incoming request
-        const { name, email, password } = req.body;
+        const { name, email, phone, password, city, pincode, preferred_language } = req.body;
 
         // Check if a user with this email already exists
         const userExists = await User.findOne({ email });
@@ -25,17 +25,29 @@ export const registerPatient = async (req, res) => {
             name: name,
             email: email,
             password_hash: hashedPassword,
-            role: 'patient'
+            role: 'patient',
+            phone_no: phone ? [phone] : []
         });
 
         // Create the linked Patient profile for this user
         await Patient.create({
-            user_id: newUser._id
+            user_id: newUser._id,
+            city: city || null,
+            pincode: pincode || null,
+            prefered_language: preferred_language || "English"
         });
 
-        // Send a success message to the frontend
+        // Generate a 7-day JWT token so the patient is logged in immediately
+        const token = jwt.sign(
+            { user_id: newUser._id, role: newUser.role },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        // Send token and user info to the frontend
         res.status(201).json({
-            message: "Patient registered sucessfully",
+            message: "Patient registered successfully",
+            token,
             user: {
                 id: newUser._id,
                 name: newUser.name,

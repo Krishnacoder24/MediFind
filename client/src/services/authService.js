@@ -2,6 +2,10 @@ import api from "./api";
 
 export const registerPatient = async (data) => {
     const res = await api.post("/auth/patient/register", data);
+    if (res.data?.token) {
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("role", res.data.user?.role || "patient");
+    }
     return res.data;
 };
 
