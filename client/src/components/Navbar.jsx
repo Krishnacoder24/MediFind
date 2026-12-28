@@ -1,13 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Navbar() {
     const navigate = useNavigate();
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
+    const { token, role, logout } = useAuth();
 
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("role");
+        logout();
         navigate("/");
     };
 

@@ -1,8 +1,8 @@
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function ProtectedRoute({ children, allowedRole }) {
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
+    const { token, role } = useAuth();
 
     // Not logged in -> send to the appropriate login page
     if (!token) {

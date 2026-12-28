@@ -52,6 +52,7 @@ MediFind/
 ├── client/                     # React + Vite + Tailwind frontend
 │   └── src/
 │       ├── components/         # Navbar, ProtectedRoute
+│       ├── contexts/           # AuthContext (JWT, user & role state)
 │       ├── pages/              # Home, Search, MedicineInfo, AvailabilityMap, PhotoUpload, Auth, Dashboards
 │       └── services/           # Axios API client & domain services
 ├── server/                     # Express 5 + MongoDB backend
@@ -80,6 +81,8 @@ Built with **React + Vite + Tailwind CSS**, Axios JWT interceptors (including gl
 | `/medicines/:id/availability` | **Live Availability Map** | Split-screen pharmacy list + Leaflet map, geolocation + Ahmedabad demo, `1/5/10/20 km` radius ring, color-coded price/stock pins, Call & Directions, live SSE updates |
 | `/identify` | **Photo & Prescription Scan** | Medicine strip drag-and-drop/camera identification (with pre-loaded availability) + separate **Prescription Scan** tab with bulk **"Add all to cabinet"** |
 | `/patient/register` | **Patient Registration** | Validated sign-up (email, 10-digit phone, min 8-char password, city, pincode, language) storing 7-day JWT and redirecting to dashboard |
+| `/patient/login` | **Patient Login** | Email/password sign-in storing JWT & user profile in React `AuthContext` |
+| `/patient/dashboard` | **Patient Dashboard** | 4 stat cards (saved, scheduled, active alerts, days to refill), low-stock progress bars with **Find nearby**, saved list, and recent alerts |
 
 ---
 

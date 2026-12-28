@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 import { registerPatient } from "../services/authService";
 
 const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu", "Bengali"];
 
 export default function PatientRegister() {
     const navigate = useNavigate();
+    const { login } = useAuth();
 
     const [form, setForm] = useState({
         name: "",
@@ -79,8 +81,7 @@ export default function PatientRegister() {
 
             const data = await registerPatient(payload);
             if (data?.token) {
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("role", data.user?.role || "patient");
+                login(data.token, data.user);
             }
             navigate("/patient/dashboard");
         } catch (err) {
