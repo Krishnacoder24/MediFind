@@ -37,7 +37,7 @@
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React, Vite, Tailwind CSS, React Router, Axios, Leaflet (`react-leaflet`), Recharts, i18next |
+| **Frontend** | React, Vite, Tailwind CSS, React Router, Axios, Leaflet (`react-leaflet`), PapaParse, Recharts, i18next |
 | **Backend** | Node.js (ES Modules), Express 5, MongoDB & Mongoose, `node-cron`, `multer`, `csv-parser` |
 | **Auth & Security** | JWT (`jsonwebtoken`), `bcryptjs`, `helmet`, `cors`, `morgan` |
 | **AI & External APIs** | Google Gemini SDK (`@google/genai`), OpenFDA Drug Label API |
@@ -83,6 +83,14 @@ Built with **React + Vite + Tailwind CSS**, Axios JWT interceptors (including gl
 | `/patient/register` | **Patient Registration** | Validated sign-up (email, 10-digit phone, min 8-char password, city, pincode, language) storing 7-day JWT and redirecting to dashboard |
 | `/patient/login` | **Patient Login** | Email/password sign-in storing JWT & user profile in React `AuthContext` |
 | `/patient/dashboard` | **Patient Dashboard** | 4 stat cards (saved, scheduled, active alerts, days to refill), low-stock progress bars with **Find nearby**, saved list, and recent alerts |
+| `/patient/history` | **Medical History** | Search & add diagnosed conditions with severity badges (`mild`/`moderate`/`severe`) and recommended medicines with **Find availability** |
+| `/interactions` | **Drug Interaction Checker** | Check up to 5 medicines at once against OpenFDA labels with `minor`/`moderate`/`major` severity badges |
+| `/alerts` | **Alerts & Restock** | Sorted notifications (`All` / `Unread` / `Read`), click-to-read, restock alert creator, and nearest live availability |
+| `/pharmacy/register` | **Pharmacy Registration** | 3-step onboarding with interactive Leaflet map pin picker and admin verification gate |
+| `/pharmacy/login` | **Pharmacy Login** | Sign-in with `is_verified` check (pending verification warning until approved by admin) |
+| `/pharmacy/dashboard` | **Pharmacy Dashboard** | 4 inventory stat cards, one-click status toggle (`Available` / `Low` / `Out`), low-stock warnings, and today's area search activity |
+| `/pharmacy/inventory` | **Inventory Management** | Search, sort (`name`/`status`/`expiry`), inline edit, add from catalog, delete, and bulk status update |
+| `/pharmacy/inventory/bulk` | **Bulk CSV Upload** | PapaParse CSV preview (`medicine_name, stock_status, quantity`), downloadable template, and per-row upload results |
 
 ---
 

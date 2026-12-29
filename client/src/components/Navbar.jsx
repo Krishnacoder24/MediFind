@@ -21,6 +21,7 @@ export default function Navbar() {
                     <Link to="/" className="hover:text-emerald-600">Home</Link>
                     <Link to="/search" className="hover:text-emerald-600">Search</Link>
                     <Link to="/identify" className="hover:text-emerald-600">Photo / Rx Scan</Link>
+                    <Link to="/interactions" className="hover:text-emerald-600">Interactions</Link>
 
                     {!token && (
                         <>
