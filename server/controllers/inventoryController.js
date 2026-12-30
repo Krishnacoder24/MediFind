@@ -6,6 +6,7 @@ import csv from "csv-parser";
 import { buffer } from "stream/consumers";
 import SearchLog from "../models/searchLogModel.js"
 import Pharmacy from "../models/pharmacyModel.js"
+import Alert from "../models/alertModel.js";
 import { generateReorderAdvisory } from "../services/aiService.js";
 
 // Compute readable stock_status from Inventory fields
@@ -359,16 +360,30 @@ export const getShortageHeatmap = async(req,res) =>{
       return res.status(404).json({message:"Pharmacy not found"});
     }
 
+    const matchStage = {
+      $or:[
+        {pincode:pharmacy.pincode},
+        {city:new RegExp(`^${pharmacy.city}$`, "i")}
+      ]
+    };
+
+    const range = req.query.range;
+    if (range === "today" || range === "week" || range === "month") {
+      const since = new Date();
+      if (range === "today") {
+        since.setHours(0, 0, 0, 0);
+      } else if (range === "week") {
+        since.setDate(since.getDate() - 7);
+      } else if (range === "month") {
+        since.setDate(since.getDate() - 30);
+      }
+      matchStage.createdAt = { $gte: since };
+    }
 
     // 1. Aggregate SearchLog in this pharmacy's city or pincode, grouped by medicine_id
     const topSearches = await SearchLog.aggregate([
       {
-        $match:{
-          $or:[
-            {pincode:pharmacy.pincode},
-            {city:new RegExp(`^${pharmacy.city}$`, "i")}
-          ]
-        }
+        $match: matchStage
       },
       {
         $group:{
@@ -534,6 +549,219 @@ export const getReorderAdvisor = async (req, res) => {
     });
   } catch (error) {
     console.error("getReorderAdvisor error:", error.message);
+    res.status(500).json({ message: "Server Error" });
+  }
+};
+
+// @desc Get pharmacy analytics: patients found, weekly top searches, stockout history, 30/60/90d expiry
+// @route GET /api/pharmacy/analytics
+// @access Protected (Pharmacist only)
+export const getPharmacyAnalytics = async (req, res) => {
+  try {
+    const pharmacy = await Pharmacy.findById(req.user.pharmacy_id).select("name city pincode");
+    if (!pharmacy) {
+      return res.status(404).json({ message: "Pharmacy not found" });
+    }
+
+    const areaFilter = {
+      $or: [
+        { pincode: pharmacy.pincode },
+        { city: new RegExp(`^${pharmacy.city}$`, "i") }
+      ]
+    };
+
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    const fourteenDaysAgo = new Date();
+    fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
+
+    const [
+      patientsFoundCount,
+      totalAreaSearches,
+      topSearchedWeek,
+      inventoryItems,
+      stockAlerts
+    ] = await Promise.all([
+      SearchLog.countDocuments({ ...areaFilter, found_nearby: true }),
+      SearchLog.countDocuments(areaFilter),
+      SearchLog.aggregate([
+        { $match: { ...areaFilter, createdAt: { $gte: sevenDaysAgo } } },
+        { $group: { _id: "$medicine_id", search_count: { $sum: 1 } } },
+        { $sort: { search_count: -1 } },
+        { $limit: 10 },
+        {
+          $lookup: {
+            from: "medicines",
+            localField: "_id",
+            foreignField: "_id",
+            as: "medicine"
+          }
+        },
+        { $unwind: "$medicine" },
+        {
+          $project: {
+            medicine_id: "$_id",
+            name: "$medicine.name",
+            strength: "$medicine.strength",
+            search_count: 1
+          }
+        }
+      ]),
+      Inventory.find({ pharmacy_id: pharmacy._id }).populate("medicine_id", "name strength generic_name"),
+      Alert.find({
+        $or: [{ pharmacy_id: pharmacy._id }, { receiver_id: req.user.user_id }],
+        alert_type: { $in: ["low_stock", "out_of_stock", "expiry_warning"] },
+        createdAt: { $gte: fourteenDaysAgo }
+      }).sort({ createdAt: 1 })
+    ]);
+
+    // Build 14-day stock status alert history
+    const historyMap = new Map();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      historyMap.set(key, { date: key.slice(5), low_stock_events: 0, out_of_stock_events: 0 });
+    }
+
+    for (const a of stockAlerts) {
+      const key = new Date(a.createdAt).toISOString().slice(0, 10);
+      const entry = historyMap.get(key);
+      if (entry) {
+        if (a.alert_type === "out_of_stock") entry.out_of_stock_events += 1;
+        else entry.low_stock_events += 1;
+      }
+    }
+
+    // Current stock breakdown + 30/60/90 day expiry buckets
+    const now = new Date();
+    const inDays = (date) => Math.ceil((new Date(date) - now) / (1000 * 60 * 60 * 24));
+
+    const statusCounts = { in_stock: 0, low_stock: 0, out_of_stock: 0 };
+    const expiring30 = [];
+    const expiring60 = [];
+    const expiring90 = [];
+
+    for (const item of inventoryItems) {
+      const st = getStockStatus(item);
+      statusCounts[st] = (statusCounts[st] || 0) + 1;
+
+      if (item.expiry_date) {
+        const daysLeft = inDays(item.expiry_date);
+        if (daysLeft >= 0 && daysLeft <= 90) {
+          const row = {
+            _id: item._id,
+            medicine_id: item.medicine_id?._id,
+            name: item.medicine_id?.name || "Unknown",
+            strength: item.medicine_id?.strength || "",
+            quantity_in_stock: item.quantity_in_stock,
+            expiry_date: item.expiry_date,
+            days_left: daysLeft
+          };
+          if (daysLeft <= 30) expiring30.push(row);
+          if (daysLeft <= 60) expiring60.push(row);
+          expiring90.push(row);
+        }
+      }
+    }
+
+    expiring30.sort((a, b) => a.days_left - b.days_left);
+    expiring60.sort((a, b) => a.days_left - b.days_left);
+    expiring90.sort((a, b) => a.days_left - b.days_left);
+
+    res.status(200).json({
+      pharmacy: { _id: pharmacy._id, name: pharmacy.name, city: pharmacy.city, pincode: pharmacy.pincode },
+      patients_found_count: patientsFoundCount,
+      total_area_searches: totalAreaSearches,
+      top_searched_week: topSearchedWeek,
+      stock_status_counts: statusCounts,
+      stock_history: Array.from(historyMap.values()),
+      expiry_alerts: {
+        within_30_days: expiring30,
+        within_60_days: expiring60,
+        within_90_days: expiring90
+      }
+    });
+  } catch (error) {
+    console.error("getPharmacyAnalytics error:", error.message);
+    res.status(500).json({ message: "Server Error" });
+  }
+};
+
+// @desc Get pharmacy low-stock items (with qty & threshold) + patient restock demand counts
+// @route GET /api/pharmacy/alerts-summary
+// @access Protected (Pharmacist only)
+export const getPharmacyAlertsSummary = async (req, res) => {
+  try {
+    const pharmacyId = req.user.pharmacy_id;
+
+    const [inventoryItems, restockAgg] = await Promise.all([
+      Inventory.find({ pharmacy_id: pharmacyId }).populate("medicine_id", "name strength generic_name"),
+      Alert.aggregate([
+        {
+          $match: {
+            alert_type: "restock_available",
+            is_read: false,
+            $or: [
+              { pharmacy_id: new mongoose.Types.ObjectId(pharmacyId) },
+              { pharmacy_id: null }
+            ]
+          }
+        },
+        {
+          $group: {
+            _id: "$medicine_id",
+            waiting_patients: { $addToSet: "$receiver_id" },
+            request_count: { $sum: 1 },
+            latest_request: { $max: "$createdAt" }
+          }
+        },
+        { $sort: { request_count: -1 } },
+        {
+          $lookup: {
+            from: "medicines",
+            localField: "_id",
+            foreignField: "_id",
+            as: "medicine"
+          }
+        },
+        { $unwind: "$medicine" },
+        {
+          $project: {
+            medicine_id: "$_id",
+            name: "$medicine.name",
+            strength: "$medicine.strength",
+            generic_name: "$medicine.generic_name",
+            waiting_patients_count: { $size: "$waiting_patients" },
+            latest_request: 1
+          }
+        }
+      ])
+    ]);
+
+    const lowStockAlerts = inventoryItems
+      .filter((item) => !item.is_available || item.quantity_in_stock <= (item.low_stock_threshold ?? 30))
+      .map((item) => ({
+        _id: item._id,
+        medicine_id: item.medicine_id?._id,
+        name: item.medicine_id?.name || "Unknown Medicine",
+        strength: item.medicine_id?.strength || "",
+        generic_name: item.medicine_id?.generic_name || "",
+        quantity_in_stock: item.quantity_in_stock,
+        low_stock_threshold: item.low_stock_threshold ?? 30,
+        stock_status: getStockStatus(item)
+      }))
+      .sort((a, b) => a.quantity_in_stock - b.quantity_in_stock);
+
+    res.status(200).json({
+      low_stock_count: lowStockAlerts.length,
+      low_stock_alerts: lowStockAlerts,
+      restock_requests_count: restockAgg.length,
+      restock_requests: restockAgg
+    });
+  } catch (error) {
+    console.error("getPharmacyAlertsSummary error:", error.message);
     res.status(500).json({ message: "Server Error" });
   }
 };

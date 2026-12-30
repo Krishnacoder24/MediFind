@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -32,6 +33,7 @@ function LocationPinPicker({ position, onSelect }) {
 }
 
 export default function PharmacyRegister() {
+    const { t } = useTranslation();
     const [step, setStep] = useState(1);
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -184,7 +186,7 @@ export default function PharmacyRegister() {
                         Pharmacy Partner Onboarding
                     </span>
                     <h1 className="text-2xl font-extrabold text-slate-900">
-                        Register Your Pharmacy
+                        {t("pharmacy.registerTitle")}
                     </h1>
                     <p className="text-sm text-slate-500">
                         Step {step} of 3 — {step === 1 ? "Account Credentials" : step === 2 ? "Pharmacy Details" : "Location & Map Pin"}

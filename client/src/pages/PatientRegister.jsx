@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { registerPatient } from "../services/authService";
 
 const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Telugu", "Bengali"];
 
 export default function PatientRegister() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { login } = useAuth();
 
@@ -96,13 +98,13 @@ export default function PatientRegister() {
             <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
                 <div className="text-center space-y-1">
                     <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                        Patient Account
+                        {t("auth.patientAccount")}
                     </span>
                     <h1 className="text-2xl font-extrabold text-slate-900">
-                        Create Your MediFind Account
+                        {t("auth.registerTitle")}
                     </h1>
                     <p className="text-sm text-slate-500">
-                        Save your medicines, track refill alerts, and reserve stock nearby.
+                        {t("auth.registerSubtitle")}
                     </p>
                 </div>
 
@@ -255,14 +257,14 @@ export default function PatientRegister() {
                         disabled={loading}
                         className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm disabled:opacity-60 transition"
                     >
-                        {loading ? "Creating account..." : "Create Patient Account"}
+                        {loading ? t("auth.creatingAccount") : t("auth.createAccountBtn")}
                     </button>
                 </form>
 
                 <p className="text-center text-xs text-slate-500">
-                    Already have an account?{" "}
+                    {t("auth.alreadyHaveAccount")}{" "}
                     <Link to="/patient/login" className="font-semibold text-emerald-600 hover:underline">
-                        Sign in here
+                        {t("auth.signInHere")}
                     </Link>
                 </p>
             </div>

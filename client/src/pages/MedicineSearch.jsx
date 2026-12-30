@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { searchMedicines } from "../services/medicineService";
 
 export default function MedicineSearch() {
+    const { t } = useTranslation();
     const [searchParams, setSearchParams] = useSearchParams();
     const query = searchParams.get("q") || "";
 
@@ -61,20 +63,20 @@ export default function MedicineSearch() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Search by medicine, generic, or brand name..."
+                    placeholder={t("search.placeholder")}
                     className="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
                 <button
                     type="submit"
                     className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition"
                 >
-                    Search
+                    {t("search.searchBtn")}
                 </button>
             </form>
 
             {query && (
                 <h1 className="text-xl font-bold text-slate-800 mb-6">
-                    Search results for <span className="text-emerald-600">"{query}"</span>
+                    {t("search.resultsFor")} <span className="text-emerald-600">"{query}"</span>
                 </h1>
             )}
 
@@ -103,15 +105,15 @@ export default function MedicineSearch() {
             {/* Empty State */}
             {!loading && !error && query && localResults.length === 0 && (
                 <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center">
-                    <h2 className="text-lg font-bold text-slate-800">No results found in MediFind catalog</h2>
+                    <h2 className="text-lg font-bold text-slate-800">{t("search.noResultsTitle")}</h2>
                     <p className="mt-2 text-sm text-slate-600">
-                        Try checking your spelling, searching by generic name (e.g., Acetaminophen), or scanning the packaging photo.
+                        {t("search.noResultsDesc")}
                     </p>
                     <Link
                         to="/identify"
                         className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
                     >
-                        Scan Medicine Photo
+                        {t("search.scanPhotoBtn")}
                     </Link>
                 </div>
             )}

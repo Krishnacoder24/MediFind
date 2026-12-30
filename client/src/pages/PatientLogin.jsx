@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { loginPatient } from "../services/authService";
 
 export default function PatientLogin() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { login } = useAuth();
 
@@ -44,13 +46,13 @@ export default function PatientLogin() {
             <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
                 <div className="text-center space-y-1">
                     <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                        Patient Portal
+                        {t("auth.patientPortal")}
                     </span>
                     <h1 className="text-2xl font-extrabold text-slate-900">
-                        Welcome Back
+                        {t("auth.welcomeBack")}
                     </h1>
                     <p className="text-sm text-slate-500">
-                        Sign in to manage your medicine cabinet, history, and alerts.
+                        {t("auth.loginSubtitle")}
                     </p>
                 </div>
 
@@ -63,7 +65,7 @@ export default function PatientLogin() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Email Address
+                            {t("auth.email")}
                         </label>
                         <input
                             type="email"
@@ -77,7 +79,7 @@ export default function PatientLogin() {
 
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Password
+                            {t("auth.password")}
                         </label>
                         <input
                             type="password"
@@ -94,14 +96,14 @@ export default function PatientLogin() {
                         disabled={loading}
                         className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm disabled:opacity-60 transition"
                     >
-                        {loading ? "Signing in..." : "Sign In"}
+                        {loading ? t("auth.signingIn") : t("auth.signIn")}
                     </button>
                 </form>
 
                 <p className="text-center text-xs text-slate-500">
-                    New to MediFind?{" "}
+                    {t("auth.newToMediFind")}{" "}
                     <Link to="/patient/register" className="font-semibold text-emerald-600 hover:underline">
-                        Create a patient account
+                        {t("auth.createAccountLink")}
                     </Link>
                 </p>
             </div>

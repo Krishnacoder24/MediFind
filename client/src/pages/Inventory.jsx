@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { searchMedicines } from "../services/medicineService";
 import {
     addInventoryItem,
@@ -17,6 +18,7 @@ const STATUS_BADGE = {
 const STATUS_ORDER = { out_of_stock: 0, low_stock: 1, in_stock: 2 };
 
 export default function Inventory() {
+    const { t } = useTranslation();
     const [inventory, setInventory] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -248,7 +250,7 @@ export default function Inventory() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900">Inventory Management</h1>
+                    <h1 className="text-3xl font-extrabold text-slate-900">{t("pharmacy.inventoryTitle")}</h1>
                     <p className="text-sm text-slate-500 mt-1">
                         Search, sort, edit inline, or bulk-update stock across your store.
                     </p>
@@ -259,14 +261,14 @@ export default function Inventory() {
                         to="/pharmacy/inventory/bulk"
                         className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
                     >
-                        Bulk CSV Upload
+                        {t("pharmacy.bulkCsv")}
                     </Link>
                     <button
                         type="button"
                         onClick={() => setShowAddModal(true)}
                         className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition"
                     >
-                        + Add New Medicine
+                        {t("pharmacy.addNewMed")}
                     </button>
                 </div>
             </div>
@@ -334,7 +336,11 @@ export default function Inventory() {
             {/* Inventory Table */}
             <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 {loading ? (
-                    <div className="p-8 text-center text-sm text-slate-500">Loading inventory...</div>
+                    <div className="p-6 space-y-3">
+                        {[1, 2, 3, 4].map((n) => (
+                            <div key={n} className="h-12 bg-slate-100 rounded-xl animate-pulse" />
+                        ))}
+                    </div>
                 ) : filteredAndSorted.length === 0 ? (
                     <div className="p-8 text-center text-sm text-slate-500">
                         No matching inventory items found.

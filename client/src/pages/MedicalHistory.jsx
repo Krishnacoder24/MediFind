@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { searchDiseases } from "../services/medicineService";
 import {
     addMedicalHistory,
@@ -15,6 +16,7 @@ const SEVERITY_STYLES = {
 };
 
 export default function MedicalHistory() {
+    const { t } = useTranslation();
     const [history, setHistory] = useState([]);
     const [recommendations, setRecommendations] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -113,16 +115,16 @@ export default function MedicalHistory() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900">Medical History</h1>
+                    <h1 className="text-3xl font-extrabold text-slate-900">{t("history.title")}</h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        Manage your diagnosed conditions and see recommended medicines with live pharmacy availability.
+                        {t("history.subtitle")}
                     </p>
                 </div>
                 <Link
                     to="/patient/dashboard"
                     className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
                 >
-                    ← Back to Dashboard
+                    {t("history.backDash")}
                 </Link>
             </div>
 
@@ -141,12 +143,12 @@ export default function MedicalHistory() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Column: Add Condition Form */}
                 <section className="lg:col-span-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 h-fit">
-                    <h2 className="text-lg font-bold text-slate-900">Add Condition</h2>
+                    <h2 className="text-lg font-bold text-slate-900">{t("history.addCondition")}</h2>
 
                     <form onSubmit={handleAddCondition} className="space-y-4">
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                Search Disease / Condition *
+                                {t("history.searchDisease")}
                             </label>
                             <input
                                 type="text"
@@ -253,7 +255,7 @@ export default function MedicalHistory() {
                     {/* Current Conditions */}
                     <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                         <h2 className="text-lg font-bold text-slate-900">
-                            Current Conditions ({history.length})
+                            {t("history.currentConditions")} ({history.length})
                         </h2>
 
                         {loading ? (
@@ -304,7 +306,7 @@ export default function MedicalHistory() {
                                                 onClick={() => handleRemove(item._id)}
                                                 className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition"
                                             >
-                                                Remove
+                                                {t("history.remove")}
                                             </button>
                                         </div>
                                     );
@@ -317,7 +319,7 @@ export default function MedicalHistory() {
                     <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">
-                                Medicines for Your Conditions ({recommendations.length})
+                                {t("history.recommendedTitle")} ({recommendations.length})
                             </h2>
                             <p className="text-xs text-slate-500 mt-0.5">
                                 Recommended treatments matched from your active conditions.
@@ -374,7 +376,7 @@ export default function MedicalHistory() {
                                                     to={`/medicines/${med._id}/availability`}
                                                     className="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
                                                 >
-                                                    Find availability
+                                                    {t("history.findAvailability")}
                                                 </Link>
                                             )}
                                         </div>

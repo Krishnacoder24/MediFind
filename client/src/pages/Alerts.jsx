@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { createRestockAlert, getAlerts, markAlertAsRead } from "../services/alertService";
 import { getMedicineAvailability, searchMedicines } from "../services/medicineService";
+import { getPharmacyAlertsSummary, updateInventoryItem } from "../services/pharmacyService";
 
 const ALERT_TYPE_LABELS = {
     restock_available: { label: "Restock", style: "bg-emerald-100 text-emerald-800" },
@@ -13,6 +15,7 @@ const ALERT_TYPE_LABELS = {
 };
 
 export default function Alerts() {
+    const { t } = useTranslation();
     const { role } = useAuth();
 
     const [alerts, setAlerts] = useState([]);
@@ -28,11 +31,27 @@ export default function Alerts() {
     const [medOptions, setMedOptions] = useState([]);
     const [restockMsg, setRestockMsg] = useState("");
 
+    // Pharmacist alerts summary (low stock + patient restock requests)
+    const [pharmacySummary, setPharmacySummary] = useState({
+        low_stock_alerts: [],
+        restock_requests: []
+    });
+    const [editingStockId, setEditingStockId] = useState(null);
+    const [quickQty, setQuickQty] = useState(50);
+
     const loadAlertsAndRestocks = async () => {
         setLoading(true);
         setError("");
         try {
-            const data = await getAlerts();
+            const [data, summaryData] = await Promise.all([
+                getAlerts(),
+                role === "pharmacist"
+                    ? getPharmacyAlertsSummary().catch(() => ({ low_stock_alerts: [], restock_requests: [] }))
+                    : Promise.resolve(null)
+            ]);
+            if (summaryData) {
+                setPharmacySummary(summaryData);
+            }
             const list = (data.alerts || []).sort(
                 (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
             );
@@ -130,6 +149,23 @@ export default function Alerts() {
         }
     };
 
+    const handleQuickStockSave = async (medId, medName) => {
+        setError("");
+        setRestockMsg("");
+        try {
+            const qty = Math.max(0, Number(quickQty) || 0);
+            await updateInventoryItem(medId, {
+                quantity_in_stock: qty,
+                is_available: qty > 0
+            });
+            setEditingStockId(null);
+            setRestockMsg(`Updated stock for ${medName} to ${qty} units.`);
+            await loadAlertsAndRestocks();
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to update stock.");
+        }
+    };
+
     const filteredAlerts = alerts.filter((a) => {
         if (activeTab === "unread") return !a.is_read;
         if (activeTab === "read") return a.is_read;
@@ -145,18 +181,18 @@ export default function Alerts() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900">Alerts &amp; Notifications</h1>
+                    <h1 className="text-3xl font-extrabold text-slate-900">{t("alerts.title")}</h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        Click any unread notification to mark it as read.
+                        {t("alerts.subtitle")}
                     </p>
                 </div>
 
                 {/* Filter Tabs */}
                 <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                     {[
-                        { key: "all", label: `All (${alerts.length})` },
-                        { key: "unread", label: `Unread (${unreadCount})` },
-                        { key: "read", label: `Read (${readCount})` }
+                        { key: "all", label: `${t("alerts.all")} (${alerts.length})` },
+                        { key: "unread", label: `${t("alerts.unread")} (${unreadCount})` },
+                        { key: "read", label: `${t("alerts.read")} (${readCount})` }
                     ].map((tab) => (
                         <button
                             key={tab.key}
@@ -186,6 +222,142 @@ export default function Alerts() {
                 </div>
             )}
 
+            {/* Pharmacist-Specific Alerts: Low Stock + Patient Restock Requests */}
+            {role === "pharmacist" && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Low-Stock Alerts */}
+                    <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-lg font-bold text-slate-900">
+                                    Low-Stock Alerts ({pharmacySummary.low_stock_alerts?.length || 0})
+                                </h2>
+                                <p className="text-xs text-slate-500">
+                                    Medicines at or below their reorder threshold.
+                                </p>
+                            </div>
+                            <Link to="/pharmacy/inventory" className="text-xs font-semibold text-emerald-600 hover:underline">
+                                Full Inventory →
+                            </Link>
+                        </div>
+
+                        {(pharmacySummary.low_stock_alerts || []).length === 0 ? (
+                            <p className="text-sm text-emerald-700 font-medium">
+                                All inventory items are above threshold!
+                            </p>
+                        ) : (
+                            <div className="space-y-3">
+                                {pharmacySummary.low_stock_alerts.map((item) => {
+                                    const isEditing = editingStockId === item.medicine_id;
+                                    const isOut = item.quantity_in_stock <= 0;
+                                    return (
+                                        <div
+                                            key={item._id}
+                                            className={`rounded-xl p-4 border space-y-2.5 ${
+                                                isOut
+                                                    ? "bg-red-50/70 border-red-200"
+                                                    : "bg-amber-50/70 border-amber-200"
+                                            }`}
+                                        >
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="font-bold text-sm text-slate-900">
+                                                        {item.name} {item.strength || ""}
+                                                    </p>
+                                                    <p className="text-xs text-slate-600">
+                                                        Current Qty: <strong>{item.quantity_in_stock}</strong> · Threshold:{" "}
+                                                        <strong>{item.low_stock_threshold}</strong>
+                                                    </p>
+                                                </div>
+
+                                                {!isEditing && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setEditingStockId(item.medicine_id);
+                                                            setQuickQty(Math.max(50, item.low_stock_threshold + 20));
+                                                        }}
+                                                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                                                    >
+                                                        Update stock
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {isEditing && (
+                                                <div className="flex items-center gap-2 pt-1">
+                                                    <input
+                                                        type="number"
+                                                        min={0}
+                                                        value={quickQty}
+                                                        onChange={(e) => setQuickQty(e.target.value)}
+                                                        className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleQuickStockSave(item.medicine_id, item.name)}
+                                                        className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
+                                                    >
+                                                        Save
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditingStockId(null)}
+                                                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-semibold"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Patient Restock Requests */}
+                    <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900">
+                                Patient Restock Requests ({pharmacySummary.restock_requests?.length || 0})
+                            </h2>
+                            <p className="text-xs text-slate-500">
+                                How many patients are waiting for each out-of-stock medicine.
+                            </p>
+                        </div>
+
+                        {(pharmacySummary.restock_requests || []).length === 0 ? (
+                            <p className="text-sm text-slate-500">
+                                No active patient restock requests right now.
+                            </p>
+                        ) : (
+                            <div className="space-y-3">
+                                {pharmacySummary.restock_requests.map((reqItem) => (
+                                    <div
+                                        key={reqItem.medicine_id}
+                                        className="border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3"
+                                    >
+                                        <div>
+                                            <p className="font-bold text-sm text-slate-900">
+                                                {reqItem.name} {reqItem.strength || ""}
+                                            </p>
+                                            <p className="text-xs text-slate-500">
+                                                {reqItem.generic_name || "Medicine"}
+                                            </p>
+                                        </div>
+                                        <span className="shrink-0 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                                            {reqItem.waiting_patients_count} patient
+                                            {reqItem.waiting_patients_count === 1 ? "" : "s"} waiting
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                </div>
+            )}
+
             {/* Alerts List */}
             <section className="space-y-3">
                 {loading ? (
@@ -196,7 +368,7 @@ export default function Alerts() {
                     </div>
                 ) : filteredAlerts.length === 0 ? (
                     <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-                        No {activeTab === "all" ? "" : activeTab} alerts found.
+                        {t("alerts.noAlerts")}
                     </div>
                 ) : (
                     filteredAlerts.map((alert) => {
@@ -245,7 +417,7 @@ export default function Alerts() {
                                             : "bg-white border border-amber-300 text-amber-800"
                                     }`}
                                 >
-                                    {alert.is_read ? "Read" : "Unread · Click to mark read"}
+                                    {alert.is_read ? t("alerts.readLabel") : t("alerts.unreadClick")}
                                 </span>
                             </div>
                         );
@@ -253,13 +425,14 @@ export default function Alerts() {
                 )}
             </section>
 
-            {/* Restock Alerts Section */}
+            {/* Restock Alerts Section (Patient) */}
+            {role !== "pharmacist" && (
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-900">Restock Alerts</h2>
+                        <h2 className="text-lg font-bold text-slate-900">{t("alerts.restockTitle")}</h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Medicines you are waiting on, paired with their nearest live availability.
+                            {t("alerts.restockSubtitle")}
                         </p>
                     </div>
                 </div>
@@ -297,7 +470,7 @@ export default function Alerts() {
 
                 {restockAlerts.length === 0 ? (
                     <p className="text-sm text-slate-500">
-                        No restock alerts set yet.
+                        {t("alerts.noRestockAlerts")}
                     </p>
                 ) : (
                     <div className="space-y-3">
@@ -331,7 +504,7 @@ export default function Alerts() {
                                             to={`/medicines/${med._id}/availability`}
                                             className="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
                                         >
-                                            Check Map
+                                            {t("alerts.checkMap")}
                                         </Link>
                                     )}
                                 </div>
@@ -340,6 +513,7 @@ export default function Alerts() {
                     </div>
                 )}
             </section>
+            )}
         </div>
     );
 }

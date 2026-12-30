@@ -7,7 +7,9 @@ import {
   deleteInventoryItem,
   bulkUploadInventory,
   getShortageHeatmap,
-  getReorderAdvisor
+  getReorderAdvisor,
+  getPharmacyAnalytics,
+  getPharmacyAlertsSummary
 } from "../controllers/inventoryController.js"
 import { uploadCSV } from "../middleware/uploadMiddleware.js";
 
@@ -32,6 +34,12 @@ router.get("/heatmap",getShortageHeatmap);
 
 // GET /api/pharmacy/advisor
 router.get("/advisor", getReorderAdvisor);
+
+// GET /api/pharmacy/analytics
+router.get("/analytics", getPharmacyAnalytics);
+
+// GET /api/pharmacy/alerts-summary
+router.get("/alerts-summary", getPharmacyAlertsSummary);
 
 
 export default router;

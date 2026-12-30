@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
     getMedicineAvailability,
     identifyMedicinePhoto,
@@ -8,6 +9,7 @@ import {
 import { addPatientMedicine } from "../services/patientService";
 
 export default function PhotoUpload() {
+    const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -229,15 +231,13 @@ export default function PhotoUpload() {
             {/* Header */}
             <div className="text-center space-y-2">
                 <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                    Gemini Vision AI
+                    {t("photo.badge")}
                 </span>
                 <h1 className="text-3xl font-extrabold text-slate-900">
-                    {activeTab === "prescription" ? "Scan Doctor Prescription" : "Identify Medicine from Photo"}
+                    {activeTab === "prescription" ? t("photo.rxTitle") : t("photo.medTitle")}
                 </h1>
                 <p className="text-sm text-slate-600 max-w-xl mx-auto">
-                    {activeTab === "prescription"
-                        ? "Upload a handwritten or printed prescription to extract all medicines, check nearby stock, and save them to your cabinet."
-                        : "Upload or snap a clear photo of a medicine strip, bottle, or box. Our AI will read the label, match it to our catalog, and check nearby pharmacy stock."}
+                    {activeTab === "prescription" ? t("photo.rxSubtitle") : t("photo.medSubtitle")}
                 </p>
             </div>
 
@@ -253,7 +253,7 @@ export default function PhotoUpload() {
                                 : "text-slate-600 hover:text-slate-900"
                         }`}
                     >
-                        💊 Medicine Photo
+                        {t("photo.tabMedicine")}
                     </button>
                     <button
                         type="button"
@@ -264,7 +264,7 @@ export default function PhotoUpload() {
                                 : "text-slate-600 hover:text-slate-900"
                         }`}
                     >
-                        📄 Prescription Scan
+                        {t("photo.tabPrescription")}
                     </button>
                 </div>
             </div>
@@ -311,10 +311,10 @@ export default function PhotoUpload() {
                             </svg>
                         </div>
                         <p className="text-base font-semibold text-slate-800">
-                            Drag &amp; drop a medicine photo here
+                            {t("photo.dropMed")}
                         </p>
                         <p className="text-xs text-slate-500 mt-1">
-                            Supports JPG, PNG, WebP (up to 5 MB)
+                            {t("photo.medFormats")}
                         </p>
 
                         <div
@@ -326,7 +326,7 @@ export default function PhotoUpload() {
                                 onClick={() => fileInputRef.current?.click()}
                                 className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm"
                             >
-                                Choose Image
+                                {t("photo.chooseImage")}
                             </button>
                             <button
                                 type="button"
@@ -337,7 +337,7 @@ export default function PhotoUpload() {
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                                Take Photo
+                                {t("photo.takePhoto")}
                             </button>
                         </div>
                     </div>
@@ -357,7 +357,7 @@ export default function PhotoUpload() {
                                 <div className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-6 text-center">
                                     <div className="w-12 h-12 rounded-full border-4 border-emerald-400/30 border-t-emerald-400 animate-spin mb-3" />
                                     <p className="text-base font-bold tracking-wide">
-                                        Identifying medicine...
+                                        {t("photo.identifying")}
                                     </p>
                                     <p className="text-xs text-slate-200 mt-1">
                                         Reading label with AI and checking nearby stock (2–4s)
@@ -380,7 +380,7 @@ export default function PhotoUpload() {
                                     onClick={handleClear}
                                     className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium disabled:opacity-50 transition"
                                 >
-                                    Change Photo
+                                    {t("photo.changePhoto")}
                                 </button>
                                 <button
                                     type="button"
@@ -391,10 +391,10 @@ export default function PhotoUpload() {
                                     {loading ? (
                                         <>
                                             <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                                            Identifying...
+                                            {t("photo.identifying")}
                                         </>
                                     ) : (
-                                        "Identify Medicine"
+                                        t("photo.identifyBtn")
                                     )}
                                 </button>
                             </div>
@@ -474,10 +474,10 @@ export default function PhotoUpload() {
                                     </svg>
                                 </div>
                                 <p className="text-base font-semibold text-slate-800">
-                                    Drag &amp; drop your doctor&apos;s prescription here
+                                    {t("photo.dropRx")}
                                 </p>
                                 <p className="text-xs text-slate-500 mt-1">
-                                    Works with handwritten or printed prescriptions (JPG, PNG, WebP)
+                                    {t("photo.rxFormats")}
                                 </p>
                                 <div
                                     className="mt-6 flex flex-wrap items-center justify-center gap-3"
@@ -488,14 +488,14 @@ export default function PhotoUpload() {
                                         onClick={() => rxFileInputRef.current?.click()}
                                         className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm"
                                     >
-                                        Upload Prescription
+                                        {t("photo.uploadRx")}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => rxCameraInputRef.current?.click()}
                                         className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition"
                                     >
-                                        Take Photo
+                                        {t("photo.takePhoto")}
                                     </button>
                                 </div>
                             </div>
@@ -513,7 +513,7 @@ export default function PhotoUpload() {
                                         <div className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-6 text-center">
                                             <div className="w-12 h-12 rounded-full border-4 border-emerald-400/30 border-t-emerald-400 animate-spin mb-3" />
                                             <p className="text-base font-bold tracking-wide">
-                                                Reading your prescription...
+                                                {t("photo.readingRx")}
                                             </p>
                                             <p className="text-xs text-slate-200 mt-1">
                                                 Extracting medicines and checking pharmacy stock in parallel
@@ -534,7 +534,7 @@ export default function PhotoUpload() {
                                             onClick={handleRxClear}
                                             className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium disabled:opacity-50 transition"
                                         >
-                                            Change Photo
+                                            {t("photo.changePhoto")}
                                         </button>
                                         <button
                                             type="button"
@@ -545,10 +545,10 @@ export default function PhotoUpload() {
                                             {rxLoading ? (
                                                 <>
                                                     <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                                                    Reading...
+                                                    {t("photo.readingRx")}
                                                 </>
                                             ) : (
-                                                "Scan Prescription"
+                                                t("photo.scanRxBtn")
                                             )}
                                         </button>
                                     </div>

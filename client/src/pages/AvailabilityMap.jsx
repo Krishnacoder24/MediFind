@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -73,6 +74,7 @@ const computeStockStatus = (qty, threshold = 30, isAvailable = true) => {
 };
 
 export default function AvailabilityMap() {
+    const { t } = useTranslation();
     const { id } = useParams();
 
     // Default to Ahmedabad center if geolocation is denied/unavailable
@@ -156,13 +158,13 @@ export default function AvailabilityMap() {
             <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">
-                        {medicine ? `Nearby Availability: ${medicine.name}` : "Nearby Availability Map"}
+                        {medicine ? `${t("map.title")}: ${medicine.name}` : t("map.title")}
                     </h1>
                     <p className="text-xs text-slate-500 mt-1">{locationStatus}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-600 mr-1">Radius:</span>
+                    <span className="text-xs font-semibold text-slate-600 mr-1">{t("map.radius")}</span>
                     {[1, 5, 10, 20].map((r) => (
                         <button
                             key={r}
@@ -183,7 +185,7 @@ export default function AvailabilityMap() {
                         }}
                         className="ml-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"
                     >
-                        Use Ahmedabad Demo
+                        {t("map.demoBtn")}
                     </button>
                 </div>
             </div>
@@ -207,7 +209,7 @@ export default function AvailabilityMap() {
             {/* Split-Screen Pharmacy List + Leaflet Map */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Left Panel: Scrollable Pharmacy Cards */}
-                <div className="lg:col-span-1 h-[500px] overflow-y-auto pr-1 space-y-3">
+                <div className="lg:col-span-1 max-h-[300px] lg:h-[500px] lg:max-h-none overflow-y-auto pr-1 space-y-3">
                     {loading ? (
                         <div className="bg-white border border-slate-200 rounded-2xl p-5 text-sm text-slate-500">
                             Searching nearby pharmacies...
@@ -258,8 +260,15 @@ export default function AvailabilityMap() {
                 </div>
 
                 {/* Right Panel: Leaflet Map */}
-                <div className="lg:col-span-2 h-[500px] w-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-                    <MapContainer center={[coords.lat, coords.lng]} zoom={ZOOM_BY_RADIUS[radius] || 13} className="h-full w-full">
+                <div className="lg:col-span-2 h-[380px] lg:h-[500px] w-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+                    <MapContainer
+                        center={[coords.lat, coords.lng]}
+                        zoom={ZOOM_BY_RADIUS[radius] || 13}
+                        dragging={true}
+                        touchZoom={true}
+                        scrollWheelZoom={false}
+                        className="h-full w-full"
+                    >
                         <RecenterMap
                             center={
                                 selectedPharmacy?.latitude && selectedPharmacy?.longitude

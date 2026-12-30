@@ -51,8 +51,9 @@
 MediFind/
 ├── client/                     # React + Vite + Tailwind frontend
 │   └── src/
-│       ├── components/         # Navbar, ProtectedRoute
+│       ├── components/         # Navbar, Footer, ProtectedRoute, AIAssistantDrawer
 │       ├── contexts/           # AuthContext (JWT, user & role state)
+│       ├── locales/            # i18next translations (en, hi, gu, mr, ta, bn)
 │       ├── pages/              # Home, Search, MedicineInfo, AvailabilityMap, PhotoUpload, Auth, Dashboards
 │       └── services/           # Axios API client & domain services
 ├── server/                     # Express 5 + MongoDB backend
@@ -71,7 +72,7 @@ MediFind/
 
 ## Frontend Web App (`/client`)
 
-Built with **React + Vite + Tailwind CSS**, Axios JWT interceptors (including global `401` handling), and `ProtectedRoute` guards:
+Built with **React + Vite + Tailwind CSS**, `i18next` (**6 Indian languages**: English, Hindi, Gujarati, Marathi, Tamil, Bengali), code-split lazy routes, Axios JWT interceptors, and a global **✨ MediFind AI Copilot** drawer:
 
 | Route | Page | Key Capabilities |
 | :--- | :--- | :--- |
@@ -91,6 +92,8 @@ Built with **React + Vite + Tailwind CSS**, Axios JWT interceptors (including gl
 | `/pharmacy/dashboard` | **Pharmacy Dashboard** | 4 inventory stat cards, one-click status toggle (`Available` / `Low` / `Out`), low-stock warnings, and today's area search activity |
 | `/pharmacy/inventory` | **Inventory Management** | Search, sort (`name`/`status`/`expiry`), inline edit, add from catalog, delete, and bulk status update |
 | `/pharmacy/inventory/bulk` | **Bulk CSV Upload** | PapaParse CSV preview (`medicine_name, stock_status, quantity`), downloadable template, and per-row upload results |
+| `/pharmacy/heatmap` | **Shortage Heatmap** | Recharts top-20 area search bar chart (green stocked vs red unstocked), `Today / Week / Month` filter, and quick **+ Add to inventory** |
+| `/pharmacy/analytics` | **Pharmacy Analytics** | Patients found via MediFind, top weekly searches, 14-day stockout alert history chart, and `30 / 60 / 90` day expiry alerts |
 
 ---
 
@@ -172,8 +175,10 @@ Full Entity Relationship model, cardinalities, and attributes: **[View ER Model 
 | `PUT` | `/api/pharmacy/inventory/:medicineId` | Pharmacist JWT | Update stock quantity, price, or expiry |
 | `DELETE` | `/api/pharmacy/inventory/:medicineId` | Pharmacist JWT | Remove medicine from inventory |
 | `POST` | `/api/pharmacy/inventory/bulk` | Pharmacist JWT | Bulk CSV upsert (`medicine_name, stock_status, quantity`) |
-| `GET` | `/api/pharmacy/heatmap` | Pharmacist JWT | Top 20 searched medicines in city/pincode joined with inventory |
+| `GET` | `/api/pharmacy/heatmap` | Pharmacist JWT | Top 20 searched medicines in city/pincode (`?range=today|week|month`) |
 | `GET` | `/api/pharmacy/advisor` | Pharmacist JWT | Agentic Reorder & Demand Advisor summary |
+| `GET` | `/api/pharmacy/analytics` | Pharmacist JWT | Patients found nearby, weekly top searches, 14d stock history, 30/60/90d expiry |
+| `GET` | `/api/pharmacy/alerts-summary` | Pharmacist JWT | Low-stock items with threshold + patient restock waiting counts |
 | `GET` | `/api/admin/pharmacies/pending` | Admin JWT | List pending pharmacies with automated `pre_screen` summary |
 | `PUT` | `/api/admin/pharmacies/:id/verify` | Admin JWT | Approve or revoke pharmacy verification |
 | `GET` | `/api/admin/medicines/pending` | Admin JWT | List AI-enriched unmatched medicines awaiting approval |

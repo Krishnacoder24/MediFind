@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
     checkDrugInteractions,
     explainMedicineSimply,
@@ -8,6 +9,7 @@ import {
 import { addPatientMedicine } from "../services/patientService";
 
 export default function MedicineInfo() {
+    const { t, i18n } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
@@ -62,13 +64,13 @@ export default function MedicineInfo() {
         const next = !simpleMode;
         setSimpleMode(next);
 
-        if (next && !simpleData) {
+        if (next) {
             setSimpleLoading(true);
             try {
-                const res = await explainMedicineSimply(id);
+                const res = await explainMedicineSimply(id, i18n.language);
                 setSimpleData(res.simple_explanation);
             } catch {
-                setError("Could not generate plain-English summary right now.");
+                setError("Could not generate plain-language summary right now.");
                 setSimpleMode(false);
             } finally {
                 setSimpleLoading(false);
@@ -179,7 +181,7 @@ export default function MedicineInfo() {
                             )}
                         </h1>
                         <p className="mt-1 text-sm text-slate-500">
-                            Generic: <strong>{medicine.generic_name || "N/A"}</strong> ·{" "}
+                            {t("medicine.generic")}: <strong>{medicine.generic_name || "N/A"}</strong> ·{" "}
                             {medicine.dosage_form} · {medicine.manufacturer || "Unknown manufacturer"}
                         </p>
                     </div>
@@ -193,7 +195,7 @@ export default function MedicineInfo() {
                                 : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
                         }`}
                     >
-                        {simpleLoading ? "Simplifying..." : simpleMode ? "Showing Simple English" : "✨ Explain Simply (AI)"}
+                        {simpleLoading ? "..." : simpleMode ? t("medicine.standardView") : `✨ ${t("medicine.explainSimply")} (AI)`}
                     </button>
                 </div>
 
@@ -209,10 +211,10 @@ export default function MedicineInfo() {
                                 : "bg-sky-50 text-sky-700"
                         }`}
                     >
-                        {medicine.prescription_required ? "Prescription Required" : "Over-the-Counter (OTC)"}
+                        {medicine.prescription_required ? t("medicine.rxRequired") : t("medicine.otc")}
                     </span>
                     <span className="text-xs font-semibold px-3 py-1 rounded-full bg-purple-50 text-purple-700">
-                        🤰 {simpleMode && simpleData?.pregnancy_safety ? simpleData.pregnancy_safety : pregnancyText ? "Pregnancy Caution — Consult Doctor" : "Pregnancy Info Not Listed"}
+                        🤰 {simpleMode && simpleData?.pregnancy_safety ? simpleData.pregnancy_safety : pregnancyText ? t("medicine.pregnancyCaution") : t("medicine.pregnancyNotListed")}
                     </span>
                 </div>
 
@@ -222,13 +224,13 @@ export default function MedicineInfo() {
                         onClick={() => navigate(`/medicines/${id}/availability`)}
                         className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
                     >
-                        📍 Check Availability Nearby
+                        📍 {t("medicine.checkAvailability")}
                     </button>
                     <button
                         onClick={handleOpenCabinet}
                         className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
                     >
-                        💊 Add to My Cabinet
+                        💊 {t("medicine.addToCabinet")}
                     </button>
                     <button
                         onClick={() => {
@@ -238,7 +240,7 @@ export default function MedicineInfo() {
                         }}
                         className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50"
                     >
-                        ⚠️ Check Interactions
+                        ⚠️ {t("medicine.checkInteractions")}
                     </button>
                 </div>
             </div>
@@ -247,30 +249,30 @@ export default function MedicineInfo() {
             {simpleMode && simpleData ? (
                 <div className="space-y-4">
                     <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">What It Treats</h2>
+                        <h2 className="font-bold text-slate-800 mb-1">{t("medicine.whatItTreats")}</h2>
                         <p className="text-sm text-slate-600">{simpleData.what_it_treats}</p>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">How to Take</h2>
+                        <h2 className="font-bold text-slate-800 mb-1">{t("medicine.howToTake")}</h2>
                         <p className="text-sm text-slate-600">{simpleData.how_to_take}</p>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-3">Side Effects</h2>
+                        <h2 className="font-bold text-slate-800 mb-3">{t("medicine.sideEffects")}</h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                             <div>
-                                <div className="font-semibold text-emerald-700 mb-1">Common</div>
+                                <div className="font-semibold text-emerald-700 mb-1">{t("medicine.common")}</div>
                                 <ul className="list-disc list-inside text-slate-600">
                                     {simpleData.side_effects?.common?.map((s, i) => <li key={i}>{s}</li>)}
                                 </ul>
                             </div>
                             <div>
-                                <div className="font-semibold text-amber-700 mb-1">Serious</div>
+                                <div className="font-semibold text-amber-700 mb-1">{t("medicine.serious")}</div>
                                 <ul className="list-disc list-inside text-slate-600">
                                     {simpleData.side_effects?.serious?.map((s, i) => <li key={i}>{s}</li>)}
                                 </ul>
                             </div>
                             <div>
-                                <div className="font-semibold text-slate-700 mb-1">Rare</div>
+                                <div className="font-semibold text-slate-700 mb-1">{t("medicine.rare")}</div>
                                 <ul className="list-disc list-inside text-slate-600">
                                     {simpleData.side_effects?.rare?.map((s, i) => <li key={i}>{s}</li>)}
                                 </ul>
@@ -278,7 +280,7 @@ export default function MedicineInfo() {
                         </div>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap gap-2 items-center">
-                        <span className="font-bold text-slate-800 mr-2">🍽️ Food & Safety Warnings:</span>
+                        <span className="font-bold text-slate-800 mr-2">🍽️ {t("medicine.foodWarnings")}:</span>
                         {simpleData.food_warnings?.map((w, i) => (
                             <span key={i} className="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                                 {w}
@@ -286,7 +288,7 @@ export default function MedicineInfo() {
                         ))}
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5 text-sm text-slate-600">
-                        <strong className="text-slate-800">🧊 Storage Tip:</strong> {simpleData.storage_tip}
+                        <strong className="text-slate-800">🧊 {t("medicine.storage")}:</strong> {simpleData.storage_tip}
                     </div>
                 </div>
             ) : (

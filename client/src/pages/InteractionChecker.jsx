@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { checkDrugInteractions } from "../services/medicineService";
 
 const MAX_MEDICINES = 5;
@@ -11,6 +12,7 @@ const SEVERITY_BADGE = {
 };
 
 export default function InteractionChecker() {
+    const { t } = useTranslation();
     const [searchParams] = useSearchParams();
     const initialDrugs = (searchParams.get("drugs") || "")
         .split(",")
@@ -74,13 +76,13 @@ export default function InteractionChecker() {
             {/* Header */}
             <div className="text-center space-y-2">
                 <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                    OpenFDA + AI Safety Check
+                    {t("interactions.badge")}
                 </span>
                 <h1 className="text-3xl font-extrabold text-slate-900">
-                    Drug Interaction Checker
+                    {t("interactions.title")}
                 </h1>
                 <p className="text-sm text-slate-600 max-w-xl mx-auto">
-                    Add up to {MAX_MEDICINES} medicines to check if any pair has known drug-drug interactions.
+                    {t("interactions.subtitle")}
                 </p>
             </div>
 
@@ -104,7 +106,7 @@ export default function InteractionChecker() {
                         disabled={medicines.length >= MAX_MEDICINES || !inputValue.trim()}
                         className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-50 transition"
                     >
-                        + Add ({medicines.length}/{MAX_MEDICINES})
+                        {t("interactions.addBtn")} ({medicines.length}/{MAX_MEDICINES})
                     </button>
                 </form>
 
@@ -169,7 +171,7 @@ export default function InteractionChecker() {
                         disabled={loading || medicines.length < 2}
                         className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm disabled:opacity-50 transition"
                     >
-                        {loading ? "Checking interactions..." : "Check Interactions"}
+                        {loading ? t("interactions.checking") : t("interactions.checkBtn")}
                     </button>
                 </div>
             </div>
@@ -184,7 +186,7 @@ export default function InteractionChecker() {
                             </div>
                             <div>
                                 <h2 className="text-lg font-bold text-emerald-900">
-                                    No interactions found
+                                    {t("interactions.noInteractions")}
                                 </h2>
                                 <p className="text-sm text-emerald-800 mt-0.5">
                                     Checked {result.drugs?.join(", ")} against OpenFDA interaction labels — all clear.

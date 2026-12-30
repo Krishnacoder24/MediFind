@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import {
     getInventory,
@@ -8,6 +9,7 @@ import {
 } from "../services/pharmacyService";
 
 export default function PharmacyDashboard() {
+    const { t } = useTranslation();
     const { user } = useAuth();
 
     const [inventory, setInventory] = useState([]);
@@ -143,7 +145,7 @@ export default function PharmacyDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-extrabold text-slate-900">
-                        {pharmacyInfo?.name || "Pharmacy Dashboard"}
+                        {pharmacyInfo?.name || t("pharmacy.dashboardTitle")}
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
                         {pharmacyInfo?.city ? `${pharmacyInfo.city} · ` : ""}
@@ -156,13 +158,13 @@ export default function PharmacyDashboard() {
                         to="/pharmacy/inventory"
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
                     >
-                        Manage Full Inventory
+                        {t("pharmacy.manageInventory")}
                     </Link>
                     <Link
                         to="/pharmacy/heatmap"
                         className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
                     >
-                        Demand Heatmap
+                        {t("pharmacy.demandHeatmap")}
                     </Link>
                 </div>
             </div>
@@ -177,7 +179,7 @@ export default function PharmacyDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Total Medicines
+                        {t("pharmacy.totalMedicines")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-slate-900">{totalCount}</p>
                     <p className="mt-1 text-xs text-slate-400">In your inventory</p>
@@ -185,7 +187,7 @@ export default function PharmacyDashboard() {
 
                 <div className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                        Available
+                        {t("pharmacy.available")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-emerald-600">{availableCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Ready for pickup</p>
@@ -193,7 +195,7 @@ export default function PharmacyDashboard() {
 
                 <div className="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-                        Low Stock
+                        {t("pharmacy.lowStock")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-amber-600">{lowStockCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Below reorder threshold</p>
@@ -201,7 +203,7 @@ export default function PharmacyDashboard() {
 
                 <div className="bg-white border border-red-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
-                        Out of Stock
+                        {t("pharmacy.outOfStock")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-red-600">{outOfStockCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Needs restocking</p>
@@ -212,7 +214,7 @@ export default function PharmacyDashboard() {
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-900">Quick Inventory</h2>
+                        <h2 className="text-lg font-bold text-slate-900">{t("pharmacy.quickInventory")}</h2>
                         <p className="text-xs text-slate-500">
                             Click any status pill to update stock availability in one click.
                         </p>
@@ -325,7 +327,7 @@ export default function PharmacyDashboard() {
                 <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-bold text-slate-900">
-                            Low Stock Warnings ({warningItems.length})
+                            {t("pharmacy.lowStockWarnings")} ({warningItems.length})
                         </h2>
                         <Link to="/pharmacy/inventory" className="text-xs font-semibold text-emerald-600 hover:underline">
                             Restock →
@@ -376,7 +378,7 @@ export default function PharmacyDashboard() {
                 {/* Today's Area Activity */}
                 <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-bold text-slate-900">Today&apos;s Area Activity</h2>
+                        <h2 className="text-lg font-bold text-slate-900">{t("pharmacy.todaysActivity")}</h2>
                         <Link to="/pharmacy/heatmap" className="text-xs font-semibold text-emerald-600 hover:underline">
                             Full Heatmap →
                         </Link>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { getAlerts, markAlertAsRead } from "../services/alertService";
 import { getPatientMedicines, updatePatientMedicine } from "../services/patientService";
@@ -11,6 +12,7 @@ const getDaysRemaining = (item) => {
 };
 
 export default function PatientDashboard() {
+    const { t } = useTranslation();
     const { user } = useAuth();
 
     const [medicines, setMedicines] = useState([]);
@@ -99,10 +101,10 @@ export default function PatientDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-extrabold text-slate-900">
-                        {user?.name ? `${user.name}'s Dashboard` : "Patient Dashboard"}
+                        {user?.name ? `${user.name} — ${t("patientDash.title")}` : t("patientDash.title")}
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        Track your medicine cabinet, refill schedule, and nearby pharmacy alerts.
+                        {t("patientDash.subtitle")}
                     </p>
                 </div>
 
@@ -111,13 +113,13 @@ export default function PatientDashboard() {
                         to="/search"
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
                     >
-                        + Find Medicine
+                        {t("patientDash.findMed")}
                     </Link>
                     <Link
                         to="/identify?tab=prescription"
                         className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
                     >
-                        Scan Prescription
+                        {t("patientDash.scanRx")}
                     </Link>
                 </div>
             </div>
@@ -132,7 +134,7 @@ export default function PatientDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Total Saved Medicines
+                        {t("patientDash.statSaved")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-slate-900">
                         {savedMedicines.length}
@@ -144,7 +146,7 @@ export default function PatientDashboard() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Scheduled Medicines
+                        {t("patientDash.statScheduled")}
                     </p>
                     <p className="mt-2 text-3xl font-extrabold text-emerald-600">
                         {scheduledMedicines.length}
@@ -156,7 +158,7 @@ export default function PatientDashboard() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Active Alerts
+                        {t("patientDash.statAlerts")}
                     </p>
                     <p className={`mt-2 text-3xl font-extrabold ${unreadCount > 0 ? "text-amber-600" : "text-slate-900"}`}>
                         {unreadCount}
@@ -168,7 +170,7 @@ export default function PatientDashboard() {
 
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Days Until Next Refill
+                        {t("patientDash.statRefill")}
                     </p>
                     <p className={`mt-2 text-3xl font-extrabold ${
                         nextRefillDays !== null && nextRefillDays <= 3 ? "text-red-600" : "text-slate-900"
@@ -184,7 +186,7 @@ export default function PatientDashboard() {
             {/* Scheduled Medicines */}
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-slate-900">Scheduled Medicines</h2>
+                    <h2 className="text-lg font-bold text-slate-900">{t("patientDash.scheduledTitle")}</h2>
                     <span className="text-xs text-slate-500">
                         Low-stock items are highlighted in red
                     </span>
@@ -228,7 +230,7 @@ export default function PatientDashboard() {
                                                 )}
                                                 {isLow && (
                                                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">
-                                                        Low Stock
+                                                        {t("patientDash.lowStock")}
                                                     </span>
                                                 )}
                                             </div>
@@ -257,7 +259,7 @@ export default function PatientDashboard() {
                                                             : "bg-emerald-600 hover:bg-emerald-700"
                                                     }`}
                                                 >
-                                                    Find nearby
+                                                    {t("patientDash.findNearby")}
                                                 </Link>
                                             )}
                                         </div>
@@ -291,7 +293,7 @@ export default function PatientDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Saved Medicines */}
                 <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                    <h2 className="text-lg font-bold text-slate-900">Saved Medicines</h2>
+                    <h2 className="text-lg font-bold text-slate-900">{t("patientDash.savedTitle")}</h2>
 
                     {savedMedicines.length === 0 ? (
                         <p className="text-sm text-slate-500">
@@ -323,7 +325,7 @@ export default function PatientDashboard() {
                                                 to={`/medicines/${med._id}/availability`}
                                                 className="shrink-0 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
                                             >
-                                                Find now
+                                                {t("patientDash.findNow")}
                                             </Link>
                                         )}
                                     </div>
@@ -336,9 +338,9 @@ export default function PatientDashboard() {
                 {/* Recent Alerts */}
                 <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-bold text-slate-900">Recent Alerts</h2>
+                        <h2 className="text-lg font-bold text-slate-900">{t("patientDash.recentAlerts")}</h2>
                         <Link to="/alerts" className="text-xs font-semibold text-emerald-600 hover:underline">
-                            View all →
+                            {t("patientDash.viewAll")}
                         </Link>
                     </div>
 

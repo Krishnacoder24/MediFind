@@ -234,11 +234,21 @@ export const generateReorderAdvisory = async (pharmacyName, urgentRestock, newOp
 
 
 
-// @desc Convert technical OpenFDA medicine info into plain, patient-friendly English using Gemini
-export const explainMedicineSimplyWithAI = async (medicine, clinicalInfo) => {
+const LANG_NAMES = {
+    en: "English",
+    hi: "Hindi (हिन्दी)",
+    gu: "Gujarati (ગુજરાતી)",
+    mr: "Marathi (मराठी)",
+    ta: "Tamil (தமிழ்)",
+    bn: "Bengali (বাংলা)"
+};
+
+// @desc Convert technical OpenFDA medicine info into plain, patient-friendly text in the requested language
+export const explainMedicineSimplyWithAI = async (medicine, clinicalInfo, lang = "en") => {
     try {
         const ai = getAIClient();
-        const systemInstruction = `You are a helpful pharmacist explaining medicine info to a patient in simple, everyday English. Return ONLY a JSON object: { "what_it_treats": string, "how_to_take": string, "side_effects": { "common": [string], "serious": [string], "rare": [string] }, "food_warnings": [string], "pregnancy_safety": string, "storage_tip": string }. Keep sentences short and clear.`;
+        const targetLang = LANG_NAMES[lang] || "English";
+        const systemInstruction = `You are a helpful pharmacist explaining medicine info to a patient in simple, everyday ${targetLang}. Keep the JSON keys in English, and write all string values in simple ${targetLang}. Return ONLY a JSON object: { "what_it_treats": string, "how_to_take": string, "side_effects": { "common": [string], "serious": [string], "rare": [string] }, "food_warnings": [string], "pregnancy_safety": string, "storage_tip": string }. Keep sentences short and clear.`;
 
         const response = await ai.models.generateContent({
             model: "gemini-3.5-flash-lite",

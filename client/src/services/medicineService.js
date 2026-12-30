@@ -67,7 +67,9 @@ export const symptomCheck = async (symptoms) => {
     return res.data;
 };
 
-export const explainMedicineSimply = async (id) => {
-    const res = await api.get(`/medicines/${id}/explain`);
+export const explainMedicineSimply = async (id, lang = "en") => {
+    const res = await api.get(`/medicines/${id}/explain`, {
+        params: lang ? { lang } : {}
+    });
     return res.data;
 };

@@ -388,8 +388,9 @@ export const explainMedicineSimply = async (req, res) => {
             return res.status(404).json({ message: "Medicine not found in Medifind database" });
         }
 
+        const lang = req.query.lang || "en";
         const clinicalInfo = await fetchMedicineInfo(medicine.generic_name || medicine.name);
-        const simple = await explainMedicineSimplyWithAI(medicine, clinicalInfo);
+        const simple = await explainMedicineSimplyWithAI(medicine, clinicalInfo, lang);
 
         res.status(200).json({
             medicine_id: medicine._id,

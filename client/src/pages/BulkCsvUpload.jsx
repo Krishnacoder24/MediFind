@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Papa from "papaparse";
 import { bulkUploadInventory } from "../services/pharmacyService";
 
@@ -11,6 +12,7 @@ const SAMPLE_CSV = [
 ].join("\n");
 
 export default function BulkCsvUpload() {
+    const { t } = useTranslation();
     const fileInputRef = useRef(null);
 
     const [csvFile, setCsvFile] = useState(null);
@@ -106,7 +108,7 @@ export default function BulkCsvUpload() {
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900">Bulk CSV Inventory Upload</h1>
+                    <h1 className="text-3xl font-extrabold text-slate-900">{t("pharmacy.bulkTitle")}</h1>
                     <p className="text-sm text-slate-500 mt-1">
                         Upload a CSV with columns{" "}
                         <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">
@@ -122,13 +124,13 @@ export default function BulkCsvUpload() {
                         onClick={handleDownloadTemplate}
                         className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
                     >
-                        ⬇ Download CSV Template
+                        ⬇ {t("pharmacy.downloadTemplate")}
                     </button>
                     <Link
                         to="/pharmacy/inventory"
                         className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
                     >
-                        ← Back to Inventory
+                        {t("pharmacy.backInventory")}
                     </Link>
                 </div>
             </div>

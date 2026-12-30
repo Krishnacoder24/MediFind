@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
+    const { t } = useTranslation();
     const [query, setQuery] = useState("");
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
@@ -22,9 +24,8 @@ export default function Home() {
     const steps = [
         {
             number: "01",
-            title: "Search Medicine",
-            description:
-                "Type a medicine name, upload a photo of the strip, or scan a doctor's prescription.",
+            title: t("home.step1Title"),
+            description: t("home.step1Desc"),
             icon: (
                 <svg className="w-7 h-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -33,9 +34,8 @@ export default function Home() {
         },
         {
             number: "02",
-            title: "See Live Map",
-            description:
-                "Instantly compare nearby pharmacies sorted by distance, live stock status, and price.",
+            title: t("home.step2Title"),
+            description: t("home.step2Desc"),
             icon: (
                 <svg className="w-7 h-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -45,9 +45,8 @@ export default function Home() {
         },
         {
             number: "03",
-            title: "Go to Pharmacy",
-            description:
-                "Reserve your medicine for up to 90 minutes with a 4-digit pickup code—no wasted trips.",
+            title: t("home.step3Title"),
+            description: t("home.step3Desc"),
             icon: (
                 <svg className="w-7 h-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -57,10 +56,10 @@ export default function Home() {
     ];
 
     const stats = [
-        { label: "Verified Pharmacies", value: "10+" },
-        { label: "Medicines Indexed", value: "30+" },
-        { label: "Max Advance Hold", value: "90 min" },
-        { label: "AI Scan & Triage", value: "< 5s" }
+        { label: t("home.statPharmacies"), value: "10+" },
+        { label: t("home.statMedicines"), value: "30+" },
+        { label: t("home.statHold"), value: "90 min" },
+        { label: t("home.statAi"), value: "< 5s" }
     ];
 
     return (
@@ -69,17 +68,16 @@ export default function Home() {
             <section className="bg-gradient-to-b from-emerald-50 via-white to-slate-50 border-b border-slate-200">
                 <div className="max-w-5xl mx-auto px-6 py-20 text-center">
                     <span className="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wide uppercase rounded-full bg-emerald-100 text-emerald-700">
-                        Real-Time Medicine Availability
+                        {t("home.badge")}
                     </span>
 
                     <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-                        Find Your Medicine Nearby,{" "}
-                        <span className="text-emerald-600">Before You Step Out</span>
+                        {t("home.heroTitlePrefix")}{" "}
+                        <span className="text-emerald-600">{t("home.heroTitleHighlight")}</span>
                     </h1>
 
                     <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-                        MediFind helps patients in rural and urban areas locate in-stock medicines at
-                        nearby pharmacies, check drug interactions, and reserve stock for pickup.
+                        {t("home.heroSubtitle")}
                     </p>
 
                     {/* Search Bar + Photo Upload */}
@@ -95,7 +93,7 @@ export default function Home() {
                                 type="text"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search medicine (e.g., Paracetamol, Metformin, Crocin)..."
+                                placeholder={t("home.searchPlaceholder")}
                                 className="w-full py-1.5 text-slate-800 placeholder-slate-400 focus:outline-none"
                             />
                         </div>
@@ -104,7 +102,7 @@ export default function Home() {
                             type="submit"
                             className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-sm"
                         >
-                            Search
+                            {t("home.searchBtn")}
                         </button>
 
                         <button
@@ -117,7 +115,7 @@ export default function Home() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Scan Photo</span>
+                            <span>{t("home.scanPhoto")}</span>
                         </button>
 
                         <input
@@ -130,7 +128,7 @@ export default function Home() {
                     </form>
 
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm text-slate-500">
-                        <span>Quick try:</span>
+                        <span>{t("home.quickTry")}</span>
                         {["Paracetamol", "Metformin", "Amoxicillin", "Cetirizine"].map((med) => (
                             <button
                                 key={med}
@@ -148,8 +146,8 @@ export default function Home() {
             {/* How It Works Section */}
             <section className="max-w-5xl mx-auto px-6 py-16 w-full">
                 <div className="text-center mb-12">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">How MediFind Works</h2>
-                    <p className="mt-2 text-slate-600">Three simple steps from search to pickup.</p>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">{t("home.howItWorksTitle")}</h2>
+                    <p className="mt-2 text-slate-600">{t("home.howItWorksSubtitle")}</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -163,7 +161,7 @@ export default function Home() {
                                     {step.icon}
                                 </div>
                                 <span className="text-xs font-bold text-slate-400 tracking-widest">
-                                    STEP {step.number}
+                                    {t("home.stepPrefix")} {step.number}
                                 </span>
                             </div>
                             <h3 className="text-lg font-bold text-slate-800">{step.title}</h3>
@@ -193,64 +191,48 @@ export default function Home() {
             <section className="max-w-5xl mx-auto px-6 py-14 w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <h3 className="text-lg font-bold text-slate-900">For Patients</h3>
+                        <h3 className="text-lg font-bold text-slate-900">{t("home.forPatients")}</h3>
                         <p className="mt-2 text-sm text-slate-600">
-                            Manage your medicine schedule, track low-stock alerts, and reserve urgent prescriptions nearby.
+                            {t("home.forPatientsDesc")}
                         </p>
                         <div className="mt-4 flex gap-3">
                             <Link
                                 to="/patient/register"
                                 className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
                             >
-                                Patient Sign Up
+                                {t("home.patientSignUp")}
                             </Link>
                             <Link
-                                to="/identify"
+                                to="/identify?tab=prescription"
                                 className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
                             >
-                                Scan Prescription
+                                {t("home.scanPrescription")}
                             </Link>
                         </div>
                     </div>
 
                     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <h3 className="text-lg font-bold text-slate-900">For Pharmacists</h3>
+                        <h3 className="text-lg font-bold text-slate-900">{t("home.forPharmacists")}</h3>
                         <p className="mt-2 text-sm text-slate-600">
-                            Update inventory via CSV, view local demand heatmaps, and manage incoming patient holds.
+                            {t("home.forPharmacistsDesc")}
                         </p>
                         <div className="mt-4 flex gap-3">
                             <Link
                                 to="/pharmacy/register"
                                 className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
                             >
-                                Register Pharmacy
+                                {t("home.registerPharmacy")}
                             </Link>
                             <Link
                                 to="/pharmacy/login"
                                 className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
                             >
-                                Pharmacy Login
+                                {t("home.pharmacyLogin")}
                             </Link>
                         </div>
                     </div>
                 </div>
             </section>
-
-            {/* Footer with Medical Disclaimer */}
-            <footer className="mt-auto bg-slate-900 text-slate-300 py-8 px-6">
-                <div className="max-w-5xl mx-auto flex flex-col gap-3 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold text-white text-base">MediFind</span>
-                        <span className="text-slate-400">Real-Time Medicine Availability Platform</span>
-                    </div>
-                    <p className="text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                        <strong>Medical Disclaimer:</strong> MediFind provides medicine availability,
-                        OpenFDA label summaries, and AI-assisted identification for informational purposes
-                        only. Always consult a qualified physician or licensed pharmacist before taking,
-                        substituting, or combining any medication.
-                    </p>
-                </div>
-            </footer>
         </div>
     );
 }

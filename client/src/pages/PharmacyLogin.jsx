@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { loginPharmacy } from "../services/authService";
 
 export default function PharmacyLogin() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { login } = useAuth();
 
@@ -54,10 +56,10 @@ export default function PharmacyLogin() {
                         Pharmacy Partner Portal
                     </span>
                     <h1 className="text-2xl font-extrabold text-slate-900">
-                        Pharmacy Sign In
+                        {t("pharmacy.loginTitle")}
                     </h1>
                     <p className="text-sm text-slate-500">
-                        Manage your store inventory, demand heatmap, and patient reservations.
+                        {t("pharmacy.loginSubtitle")}
                     </p>
                 </div>
 
@@ -107,7 +109,7 @@ export default function PharmacyLogin() {
                         disabled={loading}
                         className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm disabled:opacity-60 transition"
                     >
-                        {loading ? "Signing in..." : "Sign In"}
+                        {loading ? t("auth.signingIn") : t("auth.signIn")}
                     </button>
                 </form>
 

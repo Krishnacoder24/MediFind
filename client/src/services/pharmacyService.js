@@ -29,15 +29,26 @@ export const bulkUploadInventory = async (file) => {
     return res.data;
 };
 
-export const getShortageHeatmap = async (pharmacyId) => {
-    const res = await api.get("/pharmacy/heatmap", {
-        params: pharmacyId ? { pharmacy_id: pharmacyId } : {}
-    });
+export const getShortageHeatmap = async (pharmacyId, range = "") => {
+    const params = {};
+    if (pharmacyId) params.pharmacy_id = pharmacyId;
+    if (range) params.range = range;
+    const res = await api.get("/pharmacy/heatmap", { params });
     return res.data;
 };
 
 export const getReorderAdvisor = async () => {
     const res = await api.get("/pharmacy/advisor");
+    return res.data;
+};
+
+export const getPharmacyAnalytics = async () => {
+    const res = await api.get("/pharmacy/analytics");
+    return res.data;
+};
+
+export const getPharmacyAlertsSummary = async () => {
+    const res = await api.get("/pharmacy/alerts-summary");
     return res.data;
 };
 
