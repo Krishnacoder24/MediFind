@@ -31,7 +31,25 @@ const app = express();
 
 app.use(express.json());   // Tell Express to understand JSON data sent in request
 
-app.use(cors());    // Allows the frontend to talk to the backend
+const allowedOrigins = [
+  "https://medi-find-rose.vercel.app",
+  "http://localhost:5173",
+];
+if (process.env.CLIENT_URL) {
+  allowedOrigins.push(process.env.CLIENT_URL);
+}
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);    // Allows the frontend to talk to the backend
 
 app.use(helmet());   // Security headers to protect our website
 
