@@ -45,7 +45,7 @@
     "registerPharmacy": "Register Pharmacy",
     "pharmacyLogin": "Pharmacy Login",
     "disclaimerLabel": "Medical Disclaimer:",
-    "disclaimerText": "MediFind provides medicine availability, OpenFDA label summaries, and AI-assisted identification for informational purposes only. Always consult a qualified physician or licensed pharmacist before taking, substituting, or combining any medication."
+    "disclaimerText": "MediFind provides medicine availability, drug label summaries, and photo lookup for informational purposes only. Always consult a qualified physician or licensed pharmacist before taking, substituting, or combining any medication."
   },
   "search": {
     "placeholder": "Search by medicine, generic, or brand name...",
@@ -92,13 +92,13 @@
     "checkMap": "Check Map"
   },
   "photo": {
-    "badge": "Gemini Vision AI",
+    "badge": "Smart Medicine Scanner",
     "medTitle": "Identify Medicine from Photo",
     "rxTitle": "Scan Doctor Prescription",
-    "medSubtitle": "Upload or snap a clear photo of a medicine strip, bottle, or box. Our AI will read the label, match it to our catalog, and check nearby pharmacy stock.",
+    "medSubtitle": "Upload or snap a clear photo of a medicine strip, bottle, or box to match it and check nearby pharmacy stock.",
     "rxSubtitle": "Upload a handwritten or printed prescription to extract all medicines, check nearby stock, and save them to your cabinet.",
-    "tabMedicine": "💊 Medicine Photo",
-    "tabPrescription": "📄 Prescription Scan",
+    "tabMedicine": "Medicine Photo",
+    "tabPrescription": "Prescription Scan",
     "dropMed": "Drag & drop a medicine photo here",
     "dropRx": "Drag & drop your doctor's prescription here",
     "medFormats": "Supports JPG, PNG, WebP (up to 5 MB)",
@@ -135,7 +135,7 @@
     "directions": "Directions"
   },
   "interactions": {
-    "badge": "OpenFDA + AI Safety Check",
+    "badge": "Clinical Safety Check",
     "title": "Drug Interaction Checker",
     "subtitle": "Add up to 5 medicines to check if any pair has known drug-drug interactions.",
     "placeholder": "Enter medicine name (e.g., Ibuprofen, Warfarin, Metformin)...",

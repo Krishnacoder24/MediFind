@@ -57,18 +57,24 @@ export default function MedicineSearch() {
 
     return (
         <div className="max-w-6xl mx-auto px-6 py-10">
-            {/* Search Bar */}
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-8">
+            {/* Pill Search Bar */}
+            <form
+                onSubmit={handleSubmit}
+                className="flex items-center bg-white rounded-full p-1.5 pl-5 shadow-[0_10px_25px_rgba(0,0,0,0.06)] border border-slate-200 mb-8"
+            >
+                <svg className="w-5 h-5 text-slate-400 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
                 <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={t("search.placeholder")}
-                    className="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="flex-1 py-2 text-sm text-slate-800 focus:outline-none bg-transparent"
                 />
                 <button
                     type="submit"
-                    className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition"
+                    className="px-6 py-2.5 rounded-full bg-[#65d01e] hover:bg-[#57ba16] text-[#0f172a] text-xs font-bold uppercase tracking-wider transition"
                 >
                     {t("search.searchBtn")}
                 </button>
@@ -161,17 +167,17 @@ export default function MedicineSearch() {
                 </div>
             )}
 
-            {/* OpenFDA Reference Results (if any) */}
+            {/* Additional Drug Reference Matches (if any) */}
             {!loading && openFdaResults.length > 0 && (
                 <div className="mt-10">
                     <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3">
-                        OpenFDA Reference Matches ({openFdaResults.length})
+                        Additional Drug Reference Matches ({openFdaResults.length})
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {openFdaResults.map((fda, idx) => (
                             <div key={idx} className="bg-white border border-slate-200 rounded-xl p-4 text-sm">
                                 <div className="font-bold text-slate-800">
-                                    {fda.brand_name || fda.generic_name || "OpenFDA Entry"}
+                                    {fda.brand_name || fda.generic_name || "Drug Reference Entry"}
                                 </div>
                                 <div className="text-xs text-slate-500 mt-0.5">
                                     {fda.generic_name} · {fda.manufacturer || "Unknown manufacturer"}

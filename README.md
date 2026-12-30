@@ -72,7 +72,7 @@ MediFind/
 
 ## Frontend Web App (`/client`)
 
-Built with **React + Vite + Tailwind CSS**, `i18next` (**6 Indian languages**: English, Hindi, Gujarati, Marathi, Tamil, Bengali), code-split lazy routes, Axios JWT interceptors, and a global **✨ MediFind AI Copilot** drawer:
+Built with **React + Vite + Tailwind CSS**, `i18next` (**6 Indian languages**: English, Hindi, Gujarati, Marathi, Tamil, Bengali), code-split lazy routes, role-separated navigation, Axios JWT interceptors, and a conversational **Care Assistant** drawer:
 
 | Route | Page | Key Capabilities |
 | :--- | :--- | :--- |
@@ -94,6 +94,7 @@ Built with **React + Vite + Tailwind CSS**, `i18next` (**6 Indian languages**: E
 | `/pharmacy/inventory/bulk` | **Bulk CSV Upload** | PapaParse CSV preview (`medicine_name, stock_status, quantity`), downloadable template, and per-row upload results |
 | `/pharmacy/heatmap` | **Shortage Heatmap** | Recharts top-20 area search bar chart (green stocked vs red unstocked), `Today / Week / Month` filter, and quick **+ Add to inventory** |
 | `/pharmacy/analytics` | **Pharmacy Analytics** | Patients found via MediFind, top weekly searches, 14-day stockout alert history chart, and `30 / 60 / 90` day expiry alerts |
+| `/admin/login` & `/admin/dashboard` | **Super Admin Portal** | Full control center to approve pharmacies/medicines/interactions, manage users & stores, and edit the medicine catalog |
 
 ---
 
@@ -185,6 +186,10 @@ Full Entity Relationship model, cardinalities, and attributes: **[View ER Model 
 | `PUT` | `/api/admin/medicines/:id/approve` | Admin JWT | Approve or reject `PendingMedicine` draft into `Medicine` |
 | `GET` | `/api/admin/interactions/pending` | Admin JWT | List flagged drug interactions (`minor` or confidence `< 80%`) |
 | `PUT` | `/api/admin/interactions/:id/verify` | Admin JWT | Verify or override flagged `DrugInteraction` severity |
+| `GET` | `/api/admin/overview` | Admin JWT | Overview counts across users, pharmacies, medicines, and pending queues |
+| `GET` / `DELETE` | `/api/admin/users` & `/users/:id` | Admin JWT | List or remove non-admin users |
+| `GET` / `DELETE` | `/api/admin/pharmacies` & `/pharmacies/:id` | Admin JWT | List or remove any pharmacy and its inventory |
+| `POST` / `DELETE` | `/api/admin/medicines` & `/medicines/:id` | Admin JWT | Add or remove medicines in the global catalog |
 
 </details>
 

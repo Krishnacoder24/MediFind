@@ -4,6 +4,9 @@ import Pharmacy from "../models/pharmacyModel.js";
 import PendingMedicine from "../models/pendingMedicineModel.js";
 import Medicine from "../models/medicineModel.js";
 import DrugInteraction from "../models/drugInteractionModel.js";
+import User from "../models/userModel.js";
+import Patient from "../models/patientModel.js";
+import Inventory from "../models/inventoryModel.js";
 
 // Helper: pre-screen a pending pharmacy for license format, valid GPS, and duplicates
 const preScreenPharmacy = async (pharmacy) => {
@@ -218,6 +221,186 @@ export const verifyInteraction = async (req, res) => {
         });
     } catch (error) {
         console.error("verifyInteraction error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc Get admin overview counts
+// @route GET /api/admin/overview
+// @access Protected (Admin only)
+export const getAdminOverview = async (req, res) => {
+    try {
+        const [patients, pharmacists, pharmacies, medicines, pendingPharmacies, pendingMedicines] =
+            await Promise.all([
+                User.countDocuments({ role: "patient" }),
+                User.countDocuments({ role: "pharmacist" }),
+                Pharmacy.countDocuments(),
+                Medicine.countDocuments(),
+                PharmacyUser.countDocuments({ is_verified: false }),
+                PendingMedicine.countDocuments({ status: "pending" })
+            ]);
+
+        res.status(200).json({
+            counts: {
+                patients,
+                pharmacists,
+                pharmacies,
+                medicines,
+                pending_pharmacies: pendingPharmacies,
+                pending_medicines: pendingMedicines
+            }
+        });
+    } catch (error) {
+        console.error("getAdminOverview error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc List all users (patients, pharmacists, admins)
+// @route GET /api/admin/users
+// @access Protected (Admin only)
+export const getAllUsers = async (req, res) => {
+    try {
+        const filter = req.query.role ? { role: req.query.role } : {};
+        const users = await User.find(filter).select("-password_hash").sort({ createdAt: -1 });
+        res.status(200).json({ count: users.length, users });
+    } catch (error) {
+        console.error("getAllUsers error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc Delete any non-admin user and linked Patient/PharmacyUser record
+// @route DELETE /api/admin/users/:id
+// @access Protected (Admin only)
+export const deleteUserByAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid user ID" });
+        }
+
+        const user = await User.findById(id);
+        if (!user) return res.status(404).json({ message: "User not found" });
+        if (user.role === "admin") {
+            return res.status(400).json({ message: "Cannot delete admin account" });
+        }
+
+        await Promise.all([
+            Patient.deleteOne({ user_id: user._id }),
+            PharmacyUser.deleteMany({ user_id: user._id }),
+            User.findByIdAndDelete(user._id)
+        ]);
+
+        res.status(200).json({ message: `Deleted user ${user.email}` });
+    } catch (error) {
+        console.error("deleteUserByAdmin error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc List all pharmacies with verification status
+// @route GET /api/admin/pharmacies
+// @access Protected (Admin only)
+export const getAllPharmacies = async (req, res) => {
+    try {
+        const [pharmacies, links] = await Promise.all([
+            Pharmacy.find().sort({ createdAt: -1 }).lean(),
+            PharmacyUser.find().populate("user_id", "name email").lean()
+        ]);
+
+        const linkMap = new Map();
+        for (const l of links) {
+            if (l.pharmacy_id) linkMap.set(l.pharmacy_id.toString(), l);
+        }
+
+        const enriched = pharmacies.map((p) => {
+            const link = linkMap.get(p._id.toString());
+            return {
+                ...p,
+                pharmacy_user_id: link?._id || null,
+                is_verified: link ? link.is_verified : true,
+                account_email: link?.user_id?.email || null
+            };
+        });
+
+        res.status(200).json({ count: enriched.length, pharmacies: enriched });
+    } catch (error) {
+        console.error("getAllPharmacies error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc Delete any pharmacy and its inventory & staff links
+// @route DELETE /api/admin/pharmacies/:id
+// @access Protected (Admin only)
+export const deletePharmacyByAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid pharmacy ID" });
+        }
+
+        const pharmacy = await Pharmacy.findByIdAndDelete(id);
+        if (!pharmacy) return res.status(404).json({ message: "Pharmacy not found" });
+
+        await Promise.all([
+            Inventory.deleteMany({ pharmacy_id: id }),
+            PharmacyUser.deleteMany({ pharmacy_id: id })
+        ]);
+
+        res.status(200).json({ message: `Deleted pharmacy ${pharmacy.name}` });
+    } catch (error) {
+        console.error("deletePharmacyByAdmin error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc Add a new medicine directly to the global Medicine catalog
+// @route POST /api/admin/medicines
+// @access Protected (Admin only)
+export const addMedicineByAdmin = async (req, res) => {
+    try {
+        const { name, generic_name, brand_name, category, dosage_form, strength, manufacturer, prescription_required } = req.body;
+        if (!name || !dosage_form) {
+            return res.status(400).json({ message: "name and dosage_form are required" });
+        }
+
+        const med = await Medicine.create({
+            name: name.trim(),
+            generic_name: generic_name?.trim() || null,
+            brand_name: brand_name?.trim() || null,
+            category: category?.trim() || "Other",
+            dosage_form: dosage_form.trim(),
+            strength: strength?.trim() || null,
+            manufacturer: manufacturer?.trim() || null,
+            prescription_required: Boolean(prescription_required)
+        });
+
+        res.status(201).json({ message: "Medicine added to catalog", medicine: med });
+    } catch (error) {
+        console.error("addMedicineByAdmin error:", error.message);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// @desc Delete a medicine from the global Medicine catalog & inventory
+// @route DELETE /api/admin/medicines/:id
+// @access Protected (Admin only)
+export const deleteMedicineByAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid medicine ID" });
+        }
+
+        const med = await Medicine.findByIdAndDelete(id);
+        if (!med) return res.status(404).json({ message: "Medicine not found" });
+
+        await Inventory.deleteMany({ medicine_id: id });
+        res.status(200).json({ message: `Deleted medicine ${med.name}` });
+    } catch (error) {
+        console.error("deleteMedicineByAdmin error:", error.message);
         res.status(500).json({ message: "Server Error" });
     }
 };

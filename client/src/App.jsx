@@ -24,6 +24,8 @@ const BulkCsvUpload = lazy(() => import("./pages/BulkCsvUpload.jsx"));
 const Heatmap = lazy(() => import("./pages/Heatmap.jsx"));
 const PharmacyAnalytics = lazy(() => import("./pages/PharmacyAnalytics.jsx"));
 const Alerts = lazy(() => import("./pages/Alerts.jsx"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin.jsx"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
 
 function PageLoader() {
     return (
@@ -55,6 +57,7 @@ export default function App() {
                             <Route path="/patient/register" element={<PatientRegister />} />
                             <Route path="/pharmacy/login" element={<PharmacyLogin />} />
                             <Route path="/pharmacy/register" element={<PharmacyRegister />} />
+                            <Route path="/admin/login" element={<AdminLogin />} />
 
                             {/* Protected Patient Routes */}
                             <Route
@@ -122,6 +125,16 @@ export default function App() {
                                 element={
                                     <ProtectedRoute>
                                         <Alerts />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+                            {/* Super Admin Route */}
+                            <Route
+                                path="/admin/dashboard"
+                                element={
+                                    <ProtectedRoute allowedRole="admin">
+                                        <AdminDashboard />
                                     </ProtectedRoute>
                                 }
                             />

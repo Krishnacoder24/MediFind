@@ -192,7 +192,7 @@ export default function AvailabilityMap() {
 
             {liveBanner && (
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold">
-                    📡 {liveBanner}
+                    {liveBanner}
                 </div>
             )}
 
@@ -241,7 +241,7 @@ export default function AvailabilityMap() {
                                         </span>
                                     </div>
                                     <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
-                                        <span>📍 <strong>{p.distance} km</strong> away</span>
+                                        <span><strong>{p.distance} km</strong> away</span>
                                         {p.price != null && (
                                             <span className="font-bold text-slate-900">₹{p.price}</span>
                                         )}
@@ -278,8 +278,8 @@ export default function AvailabilityMap() {
                             zoom={selectedPharmacy ? 16 : ZOOM_BY_RADIUS[radius] || 13}
                         />
                         <TileLayer
-                            attribution="Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors"
-                            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+                            attribution="&copy; OpenStreetMap contributors"
+                            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
 
                         {/* Visual Search Radius Ring */}
@@ -340,7 +340,7 @@ export default function AvailabilityMap() {
                                                     rel="noreferrer"
                                                     className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold no-underline"
                                                 >
-                                                    🧭 Directions
+                                                    Directions
                                                 </a>
                                             </div>
                                         </div>

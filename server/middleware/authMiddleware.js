@@ -27,11 +27,11 @@ export const protect = (req, res, next) => {
 
 
 
-// Only allows users with role: "patient"
+// Allows users with role: "patient" or "admin"
 // Must be used AFTER protect middleware
 
 export const restrictToPatient = (req, res, next) => {
-    if (req.user.role !== "patient") {
+    if (req.user.role !== "patient" && req.user.role !== "admin") {
         return res.status(403).json({
             message: "Access denied. This route is for patients only."
         });
@@ -40,11 +40,11 @@ export const restrictToPatient = (req, res, next) => {
 }
 
 
-// Only allows users with role: "pharmacist"
+// Allows users with role: "pharmacist" or "admin"
 // Must be used AFTER protect middleware
 
 export const restrictToPharmacy = (req, res, next) => {
-    if (req.user.role !== "pharmacist") {
+    if (req.user.role !== "pharmacist" && req.user.role !== "admin") {
         return res.status(403).json({
             message: "Access denied. This route is for pharmacy users only."
         });

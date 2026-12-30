@@ -150,7 +150,7 @@ export default function MedicineInfo() {
             {identifiedFromPhoto && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="text-sm text-emerald-900">
-                        <span className="font-bold">📸 Identified from photo:</span>{" "}
+                        <span className="font-bold">Identified from photo:</span>{" "}
                         {identifiedFromPhoto.name}
                         {preloadedAvailability && (
                             <span className="ml-2 text-emerald-700 font-medium">
@@ -195,7 +195,7 @@ export default function MedicineInfo() {
                                 : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
                         }`}
                     >
-                        {simpleLoading ? "..." : simpleMode ? t("medicine.standardView") : `✨ ${t("medicine.explainSimply")} (AI)`}
+                        {simpleLoading ? "..." : simpleMode ? t("medicine.standardView") : t("medicine.explainSimply")}
                     </button>
                 </div>
 
@@ -214,7 +214,7 @@ export default function MedicineInfo() {
                         {medicine.prescription_required ? t("medicine.rxRequired") : t("medicine.otc")}
                     </span>
                     <span className="text-xs font-semibold px-3 py-1 rounded-full bg-purple-50 text-purple-700">
-                        🤰 {simpleMode && simpleData?.pregnancy_safety ? simpleData.pregnancy_safety : pregnancyText ? t("medicine.pregnancyCaution") : t("medicine.pregnancyNotListed")}
+                        {simpleMode && simpleData?.pregnancy_safety ? simpleData.pregnancy_safety : pregnancyText ? t("medicine.pregnancyCaution") : t("medicine.pregnancyNotListed")}
                     </span>
                 </div>
 
@@ -224,13 +224,13 @@ export default function MedicineInfo() {
                         onClick={() => navigate(`/medicines/${id}/availability`)}
                         className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
                     >
-                        📍 {t("medicine.checkAvailability")}
+                        {t("medicine.checkAvailability")}
                     </button>
                     <button
                         onClick={handleOpenCabinet}
                         className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
                     >
-                        💊 {t("medicine.addToCabinet")}
+                        {t("medicine.addToCabinet")}
                     </button>
                     <button
                         onClick={() => {
@@ -240,7 +240,7 @@ export default function MedicineInfo() {
                         }}
                         className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50"
                     >
-                        ⚠️ {t("medicine.checkInteractions")}
+                        {t("medicine.checkInteractions")}
                     </button>
                 </div>
             </div>
@@ -280,7 +280,7 @@ export default function MedicineInfo() {
                         </div>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap gap-2 items-center">
-                        <span className="font-bold text-slate-800 mr-2">🍽️ {t("medicine.foodWarnings")}:</span>
+                        <span className="font-bold text-slate-800 mr-2">{t("medicine.foodWarnings")}:</span>
                         {simpleData.food_warnings?.map((w, i) => (
                             <span key={i} className="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                                 {w}
@@ -288,7 +288,7 @@ export default function MedicineInfo() {
                         ))}
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5 text-sm text-slate-600">
-                        <strong className="text-slate-800">🧊 {t("medicine.storage")}:</strong> {simpleData.storage_tip}
+                        <strong className="text-slate-800">{t("medicine.storage")}:</strong> {simpleData.storage_tip}
                     </div>
                 </div>
             ) : (
@@ -306,7 +306,7 @@ export default function MedicineInfo() {
                         <p className="text-sm text-slate-600">{clinicalInfo?.warnings || "No FDA warnings listed."}</p>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">🧊 Storage & Handling</h2>
+                        <h2 className="font-bold text-slate-800 mb-1">Storage &amp; Handling</h2>
                         <p className="text-sm text-slate-600">{clinicalInfo?.storage_and_handling || "Store in a cool, dry place away from direct sunlight."}</p>
                     </div>
                 </div>

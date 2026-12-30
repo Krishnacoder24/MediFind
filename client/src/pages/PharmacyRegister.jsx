@@ -146,8 +146,10 @@ export default function PharmacyRegister() {
         return (
             <div className="max-w-lg mx-auto px-6 py-14">
                 <div className="bg-white border border-amber-200 rounded-2xl p-8 text-center shadow-sm space-y-4">
-                    <div className="w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">
-                        ⏳
+                    <div className="w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                     </div>
                     <span className="inline-block px-3 py-1 text-xs font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800">
                         Pending Verification
@@ -378,7 +380,7 @@ export default function PharmacyRegister() {
                                         onClick={handleDetectLocation}
                                         className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
                                     >
-                                        📍 Use My GPS
+                                        Use My GPS
                                     </button>
                                 </div>
 
@@ -389,8 +391,8 @@ export default function PharmacyRegister() {
                                         className="h-full w-full"
                                     >
                                         <TileLayer
-                                            attribution="Tiles &copy; Esri"
-                                            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+                                            attribution="&copy; OpenStreetMap contributors"
+                                            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                                         />
                                         <LocationPinPicker
                                             position={{ lat: form.latitude, lng: form.longitude }}

@@ -10,8 +10,8 @@ export default function ProtectedRoute({ children, allowedRole }) {
         return <Navigate to={loginPath} replace />;
     }
 
-    // Logged in with the wrong role -> send to home
-    if (allowedRole && role !== allowedRole) {
+    // Admin has full access to all protected routes; otherwise enforce allowedRole
+    if (allowedRole && role !== "admin" && role !== allowedRole) {
         return <Navigate to="/" replace />;
     }
 

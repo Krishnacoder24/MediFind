@@ -230,9 +230,6 @@ export default function PhotoUpload() {
         <div className="max-w-3xl mx-auto px-6 py-10 space-y-6">
             {/* Header */}
             <div className="text-center space-y-2">
-                <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                    {t("photo.badge")}
-                </span>
                 <h1 className="text-3xl font-extrabold text-slate-900">
                     {activeTab === "prescription" ? t("photo.rxTitle") : t("photo.medTitle")}
                 </h1>
@@ -343,25 +340,30 @@ export default function PhotoUpload() {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        {/* Image Preview with AI Scanning Overlay */}
-                        <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 flex items-center justify-center max-h-80">
+                        {/* Image Preview with Corner-Bracket Scanner Overlay */}
+                        <div className="relative rounded-3xl overflow-hidden border border-slate-200 bg-gradient-to-b from-[#eef7ea] to-white flex items-center justify-center min-h-[260px] max-h-80 p-6">
+                            {/* Green Corner Brackets */}
+                            <span className="pointer-events-none absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-[#65d01e] rounded-tl-2xl" />
+                            <span className="pointer-events-none absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-[#65d01e] rounded-tr-2xl" />
+                            <span className="pointer-events-none absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-[#65d01e] rounded-bl-2xl" />
+                            <span className="pointer-events-none absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-[#65d01e] rounded-br-2xl" />
+
                             <img
                                 src={previewUrl}
                                 alt="Selected medicine preview"
-                                className={`max-h-80 w-auto object-contain transition duration-300 ${
-                                    loading ? "opacity-50 blur-[1px]" : ""
+                                className={`max-h-64 w-auto object-contain rounded-xl transition duration-300 ${
+                                    loading ? "opacity-60" : ""
                                 }`}
                             />
 
                             {loading && (
-                                <div className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-6 text-center">
-                                    <div className="w-12 h-12 rounded-full border-4 border-emerald-400/30 border-t-emerald-400 animate-spin mb-3" />
-                                    <p className="text-base font-bold tracking-wide">
+                                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                    {/* Laser Scan Line */}
+                                    <div className="w-4/5 h-1 bg-[#65d01e] shadow-[0_0_16px_#65d01e] rounded-full animate-pulse mb-4" />
+                                    <div className="px-4 py-1.5 rounded-full bg-[#65d01e] text-[#0f172a] text-xs font-bold shadow-lg flex items-center gap-2">
+                                        <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0f172a]/30 border-t-[#0f172a] animate-spin" />
                                         {t("photo.identifying")}
-                                    </p>
-                                    <p className="text-xs text-slate-200 mt-1">
-                                        Reading label with AI and checking nearby stock (2–4s)
-                                    </p>
+                                    </div>
                                 </div>
                             )}
                         </div>

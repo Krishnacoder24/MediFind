@@ -176,42 +176,70 @@ export default function PharmacyDashboard() {
             )}
 
             {/* 4 Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {t("pharmacy.totalMedicines")}
-                    </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {t("pharmacy.totalMedicines")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-slate-900">{totalCount}</p>
                     <p className="mt-1 text-xs text-slate-400">In your inventory</p>
                 </div>
 
-                <div className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                        {t("pharmacy.available")}
-                    </p>
+                <div className="bg-white border border-emerald-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(19,162,183,0.08)] hover:shadow-[0_14px_34px_rgba(19,162,183,0.14)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                            {t("pharmacy.available")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-emerald-600">{availableCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Ready for pickup</p>
                 </div>
 
-                <div className="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
-                        {t("pharmacy.lowStock")}
-                    </p>
+                <div className="bg-white border border-amber-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(245,158,11,0.08)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.14)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                            {t("pharmacy.lowStock")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1 1 0 003.75 18h16.5a1 1 0 00.86-1.32l-7.4-12.82a1 1 0 00-1.72 0z" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-amber-600">{lowStockCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Below reorder threshold</p>
                 </div>
 
-                <div className="bg-white border border-red-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
-                        {t("pharmacy.outOfStock")}
-                    </p>
+                <div className="bg-white border border-red-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(239,68,68,0.08)] hover:shadow-[0_14px_34px_rgba(239,68,68,0.14)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
+                            {t("pharmacy.outOfStock")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-red-600">{outOfStockCount}</p>
                     <p className="mt-1 text-xs text-slate-400">Needs restocking</p>
                 </div>
             </div>
 
             {/* Quick Inventory Table with One-Click Toggle */}
-            <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900">{t("pharmacy.quickInventory")}</h2>
@@ -324,7 +352,7 @@ export default function PharmacyDashboard() {
             {/* Bottom Grid: Low Stock Warnings + Today's Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Low Stock Warnings Panel */}
-                <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-bold text-slate-900">
                             {t("pharmacy.lowStockWarnings")} ({warningItems.length})
@@ -376,7 +404,7 @@ export default function PharmacyDashboard() {
                 </section>
 
                 {/* Today's Area Activity */}
-                <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-bold text-slate-900">{t("pharmacy.todaysActivity")}</h2>
                         <Link to="/pharmacy/heatmap" className="text-xs font-semibold text-emerald-600 hover:underline">

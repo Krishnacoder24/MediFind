@@ -6,7 +6,14 @@ import {
     getPendingMedicines,
     approvePendingMedicine,
     getPendingInteractions,
-    verifyInteraction
+    verifyInteraction,
+    getAdminOverview,
+    getAllUsers,
+    deleteUserByAdmin,
+    getAllPharmacies,
+    deletePharmacyByAdmin,
+    addMedicineByAdmin,
+    deleteMedicineByAdmin
 } from "../controllers/adminController.js";
 
 const router = express.Router();
@@ -21,5 +28,15 @@ router.put("/medicines/:id/approve", approvePendingMedicine);
 
 router.get("/interactions/pending", getPendingInteractions);
 router.put("/interactions/:id/verify", verifyInteraction);
+
+router.get("/overview", getAdminOverview);
+router.get("/users", getAllUsers);
+router.delete("/users/:id", deleteUserByAdmin);
+
+router.get("/pharmacies", getAllPharmacies);
+router.delete("/pharmacies/:id", deletePharmacyByAdmin);
+
+router.post("/medicines", addMedicineByAdmin);
+router.delete("/medicines/:id", deleteMedicineByAdmin);
 
 export default router;

@@ -131,11 +131,18 @@ export default function PatientDashboard() {
             )}
 
             {/* 4 Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {t("patientDash.statSaved")}
-                    </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {t("patientDash.statSaved")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-slate-900">
                         {savedMedicines.length}
                     </p>
@@ -144,10 +151,17 @@ export default function PatientDashboard() {
                     </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {t("patientDash.statScheduled")}
-                    </p>
+                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {t("patientDash.statScheduled")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className="mt-2 text-3xl font-extrabold text-emerald-600">
                         {scheduledMedicines.length}
                     </p>
@@ -156,10 +170,17 @@ export default function PatientDashboard() {
                     </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {t("patientDash.statAlerts")}
-                    </p>
+                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {t("patientDash.statAlerts")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className={`mt-2 text-3xl font-extrabold ${unreadCount > 0 ? "text-amber-600" : "text-slate-900"}`}>
                         {unreadCount}
                     </p>
@@ -168,10 +189,17 @@ export default function PatientDashboard() {
                     </p>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        {t("patientDash.statRefill")}
-                    </p>
+                <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)] transition">
+                    <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            {t("patientDash.statRefill")}
+                        </p>
+                        <span className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                    </div>
                     <p className={`mt-2 text-3xl font-extrabold ${
                         nextRefillDays !== null && nextRefillDays <= 3 ? "text-red-600" : "text-slate-900"
                     }`}>
@@ -184,7 +212,7 @@ export default function PatientDashboard() {
             </div>
 
             {/* Scheduled Medicines */}
-            <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold text-slate-900">{t("patientDash.scheduledTitle")}</h2>
                     <span className="text-xs text-slate-500">
@@ -292,7 +320,7 @@ export default function PatientDashboard() {
             {/* Saved Medicines & Recent Alerts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Saved Medicines */}
-                <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                     <h2 className="text-lg font-bold text-slate-900">{t("patientDash.savedTitle")}</h2>
 
                     {savedMedicines.length === 0 ? (
@@ -336,7 +364,7 @@ export default function PatientDashboard() {
                 </section>
 
                 {/* Recent Alerts */}
-                <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-bold text-slate-900">{t("patientDash.recentAlerts")}</h2>
                         <Link to="/alerts" className="text-xs font-semibold text-emerald-600 hover:underline">

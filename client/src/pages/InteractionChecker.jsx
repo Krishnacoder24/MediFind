@@ -75,9 +75,6 @@ export default function InteractionChecker() {
         <div className="max-w-4xl mx-auto px-6 py-10 space-y-6">
             {/* Header */}
             <div className="text-center space-y-2">
-                <span className="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-full bg-emerald-100 text-emerald-700">
-                    {t("interactions.badge")}
-                </span>
                 <h1 className="text-3xl font-extrabold text-slate-900">
                     {t("interactions.title")}
                 </h1>
@@ -189,7 +186,7 @@ export default function InteractionChecker() {
                                     {t("interactions.noInteractions")}
                                 </h2>
                                 <p className="text-sm text-emerald-800 mt-0.5">
-                                    Checked {result.drugs?.join(", ")} against OpenFDA interaction labels — all clear.
+                                    Checked {result.drugs?.join(", ")} against clinical interaction records — all clear.
                                 </p>
                             </div>
                         </div>

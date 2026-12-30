@@ -142,7 +142,7 @@ export default function MedicalHistory() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Column: Add Condition Form */}
-                <section className="lg:col-span-1 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4 h-fit">
+                <section className="lg:col-span-1 bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4 h-fit">
                     <h2 className="text-lg font-bold text-slate-900">{t("history.addCondition")}</h2>
 
                     <form onSubmit={handleAddCondition} className="space-y-4">
@@ -253,7 +253,7 @@ export default function MedicalHistory() {
                 {/* Right Column: Current Conditions + Recommended Medicines */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Current Conditions */}
-                    <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                    <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                         <h2 className="text-lg font-bold text-slate-900">
                             {t("history.currentConditions")} ({history.length})
                         </h2>
@@ -316,7 +316,7 @@ export default function MedicalHistory() {
                     </section>
 
                     {/* Medicines for Your Conditions */}
-                    <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                    <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-4">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">
                                 {t("history.recommendedTitle")} ({recommendations.length})
