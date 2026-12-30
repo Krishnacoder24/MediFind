@@ -1,47 +1,141 @@
 # MediFind
 
-> **Real-time medicine availability platform** helping rural and urban patients locate in-stock medicines nearby, understand what they take, scan prescriptions with AI, and reserve stock before stepping out.
+> **Real-time medicine availability platform** helping rural and urban patients locate in-stock medicines nearby, scan prescriptions, check drug interactions, and reserve stock before stepping out.
 
----
+**Live Demo:** **[https://medi-find-rose.vercel.app/](https://medi-find-rose.vercel.app/)**  
+**Backend API:** **[https://medifind-production-5ec51beb.up.railway.app/medifind](https://medifind-production-5ec51beb.up.railway.app/medifind)**
 
-## Table of Contents
-
-- [Overview & User Roles](#overview--user-roles)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Frontend Web App (`/client`)](#frontend-web-app-client)
-- [Database Design (13 Entities)](#database-design-13-entities)
-- [API Reference](#api-reference)
-- [Getting Started](#getting-started)
-- [Architecture Decisions](#architecture-decisions)
-
----
-
-## Overview & User Roles
-
-### 1. Patients & General Users
-- **Medicine Identification & Search:** Search by name or upload a packaging photo for Gemini Vision identification with OpenFDA clinical info and plain-English explanations.
-- **Prescription Scan:** Upload handwritten or printed prescriptions to extract all medicines in parallel and check nearby pharmacy stock.
-- **Live Availability Map:** Interactive Leaflet map with real-time stock updates (MongoDB Change Streams + SSE), radius filters, and one-tap Call / Directions.
-- **Advance Intimation:** Reserve in-stock medicine for up to 90 minutes with a 4-digit pickup code (supports caregiver/neighbor pickup for elderly patients).
-- **Medication Cabinet & Alerts:** Manage daily schedules, track medical history, and receive automated low-stock refill alerts.
-
-### 2. Pharmacists
-- **Inventory Management:** Real-time single-item CRUD and CSV bulk upload (`csv-parser` + `bulkWrite`).
-- **Low-Stock Alerts:** Automated hourly checks when stock drops below threshold.
-- **Demand Heatmap & AI Advisor:** View top searched medicines in your city/pincode (`SearchLog` aggregation) alongside an advisory restock summary.
+> **90-Second Demo Video & GIF:** *(Add your recorded demo GIF / YouTube unlisted video link here once uploaded)*
+> ```markdown
+> ![MediFind Live Demo](./docs/demo.gif)
+> [![Watch 90s Demo Video](https://img.shields.io/badge/YouTube-Watch_90s_Demo-red?style=for-the-badge&logo=youtube)](YOUR_UNLISTED_YOUTUBE_URL)
+> ```
 
 ---
 
 ## Tech Stack
 
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)
+
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React, Vite, Tailwind CSS, React Router, Axios, Leaflet (`react-leaflet`), PapaParse, Recharts, i18next |
-| **Backend** | Node.js (ES Modules), Express 5, MongoDB & Mongoose, `node-cron`, `multer`, `csv-parser` |
+| **Frontend** | React, Vite, Tailwind CSS, React Router, Axios, Leaflet (`react-leaflet`), PapaParse, Recharts, i18next (6 languages) |
+| **Backend** | Node.js (ES Modules), Express 5, MongoDB & Mongoose, `node-cron`, `multer`, `csv-parser`, `nodemailer` |
 | **Auth & Security** | JWT (`jsonwebtoken`), `bcryptjs`, `helmet`, `cors`, `morgan` |
-| **AI & External APIs** | Google Gemini SDK (`@google/genai`), OpenFDA Drug Label API |
+| **AI & Clinical Data** | Google Gemini SDK (`@google/genai`), OpenFDA Drug Label API |
 | **Real-Time** | MongoDB Change Streams + Server-Sent Events (SSE) |
+| **Deployment** | Vercel (`/client`) + Railway (`/server`) + MongoDB Atlas |
+
+---
+
+## Problem Statement
+
+Across rural and urban India, patients and elderly caregivers frequently travel from pharmacy to pharmacy only to discover an urgent medicine is out of stock—wasting critical time and money. At the same time:
+- Patients struggle to read handwritten prescriptions, understand side effects in their own language, or spot dangerous drug-to-drug interactions.
+- Local pharmacies lack visibility into what medicines nearby patients are searching for but unable to find.
+
+**MediFind** bridges this gap by combining **real-time pharmacy inventory updates (SSE)**, **photo & prescription scanning**, **interactive radius maps**, **90-minute pickup holds**, and **local shortage heatmaps** in one multilingual web app.
+
+---
+
+## Key Features
+
+### 1. For Patients & Caregivers
+- **Medicine Search & Photo Identification:** Search by name (with Indian brand/salt synonyms) or snap a photo of a medicine strip/box for instant identification and OpenFDA clinical details.
+- **Prescription Scan & Pickup Planner:** Upload handwritten or printed prescriptions to extract all medicines and check nearby pharmacy stock in parallel.
+- **Live Availability Map:** Interactive Leaflet map with `1 / 5 / 10 / 20 km` radius rings, color-coded stock pins, one-tap **Call / Directions**, and **live SSE updates** when a pharmacist toggles stock.
+- **Advance Intimation (90-Min Hold):** Reserve in-stock medicine for up to 90 minutes with a 4-digit pickup code (supports caregiver/neighbor pickup).
+- **Drug Interaction Checker & Medical History:** Check up to 5 medicines for `minor` / `moderate` / `major` interactions via OpenFDA, track diagnosed conditions, and manage daily refill schedules.
+- **6-Language Support:** Instant UI switching across **English, Hindi, Gujarati, Marathi, Tamil, and Bengali** (`i18next` + `localStorage`).
+- **Care Assistant Drawer:** Built-in conversational drawer for symptom guidance and prescription pickup planning.
+
+### 2. For Pharmacists
+- **One-Click Stock Toggle:** Update medicine status (`Available` / `Low` / `Out of Stock`), quantity, price, and expiry date from a fast dashboard or full inventory table.
+- **Bulk CSV Upload:** Preview `.csv` inventory files in-browser with PapaParse (`medicine_name, stock_status, quantity`) and bulk-upsert with per-row error reporting.
+- **Shortage Heatmap & Analytics:** Recharts view of top-20 area searches (`Today / Week / Month`), patients found via MediFind, 14-day stockout history, and `30 / 60 / 90`-day expiry alerts.
+- **Automated Low-Stock & Restock Alerts:** Hourly cron checks plus patient restock waitlists and Gmail SMTP alerts.
+
+### 3. For Super Admins
+- **Verification & Safety Queue:** Pre-screened pharmacy onboarding approvals, AI-enriched unmatched medicine approvals, and flagged drug interaction verification.
+
+---
+
+## Table of Contents
+
+- [Demo & Live Links](#medifind)
+- [Tech Stack](#tech-stack)
+- [Problem Statement](#problem-statement)
+- [Key Features](#key-features)
+- [Safety & Ethics](#safety--ethics)
+- [How to Run Locally](#how-to-run-locally)
+- [Project Structure](#project-structure)
+- [Frontend Web App (`/client`)](#frontend-web-app-client)
+- [Database Design (13 Entities)](#database-design-13-entities)
+- [API Reference](#api-reference)
+- [Architecture Decisions](#architecture-decisions)
+- [Future Roadmap](#future-roadmap)
+
+---
+
+## Safety & Ethics
+
+- **Medical Disclaimer:** MediFind is an informational and inventory-discovery tool only. It does **not** provide medical diagnoses, prescribe medication, or replace a licensed doctor or pharmacist. Every page footer and clinical panel displays a clear medical disclaimer.
+- **Drug Interaction & Clinical Warnings:** Interaction checks (`minor` / `moderate` / `major`) are sourced from OpenFDA drug labels, and flagged/low-confidence pairs are queued for admin/pharmacist review. Always confirm dosage and interactions with a qualified healthcare professional before taking any medication.
+- **AI Transparency & Guardrails:** Vision-based medicine/prescription extraction and symptom guidance use Google Gemini as an assistive step only. Extracted medicine names are matched against verified catalog records, and unverified medicines go through an admin approval queue (`PendingMedicine`) before entering the global catalog.
+- **No Unconsented Auto-Actions & Privacy:** Pharmacy reservations (`AdvanceIntimation`) require explicit user confirmation, expire automatically after 90 minutes, and do not process online payments. Passwords are hashed with `bcryptjs` and routes are protected by role-scoped JWT middleware.
+
+---
+
+## How to Run Locally
+
+### 1. Backend (`/server`)
+
+```bash
+cd server
+npm install
+```
+
+Create `server/.env`:
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+GEMINI_API_KEY=your_gemini_api_key
+EMAIL_USER=your_gmail_address
+EMAIL_PASS=your_gmail_16_char_app_password
+```
+
+Seed sample Ahmedabad data (optional) and start the server:
+```bash
+node seed.js
+npm start
+```
+
+### 2. Frontend (`/client`)
+
+```bash
+cd client
+npm install
+```
+
+Create `client/.env` (optional — defaults to `http://localhost:5000/api`):
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the Vite development server:
+```bash
+npm run dev
+```
 
 ---
 
@@ -49,21 +143,22 @@
 
 ```text
 MediFind/
-├── client/                     # React + Vite + Tailwind frontend
+├── client/                     # React + Vite + Tailwind frontend (deployed on Vercel)
+│   ├── vercel.json             # SPA rewrite rule for client-side routing
 │   └── src/
 │       ├── components/         # Navbar, Footer, ProtectedRoute, AIAssistantDrawer
 │       ├── contexts/           # AuthContext (JWT, user & role state)
 │       ├── locales/            # i18next translations (en, hi, gu, mr, ta, bn)
 │       ├── pages/              # Home, Search, MedicineInfo, AvailabilityMap, PhotoUpload, Auth, Dashboards
 │       └── services/           # Axios API client & domain services
-├── server/                     # Express 5 + MongoDB backend
+├── server/                     # Express 5 + MongoDB backend (deployed on Railway)
 │   ├── config/                 # Database & environment config
 │   ├── controllers/            # Route handlers
 │   ├── jobs/                   # Automated low-stock cron jobs
 │   ├── middleware/             # JWT auth, role guards, searchLogger
 │   ├── models/                 # 13+ Mongoose schemas
 │   ├── routes/                 # REST & SSE route definitions
-│   └── services/               # Gemini AI, OpenFDA, Change Stream SSE
+│   └── services/               # Gemini AI, OpenFDA, Change Stream SSE, Email
 ├── docs/                       # ER Model & architecture docs
 └── README.md
 ```
@@ -78,7 +173,7 @@ Built with **React + Vite + Tailwind CSS**, `i18next` (**6 Indian languages**: E
 | :--- | :--- | :--- |
 | `/` | **Landing Page** | Hero search bar, photo upload shortcut, 3-step guide, stats, medical disclaimer |
 | `/search` | **Medicine Search** | Live search results, loading skeletons, category & prescription badges |
-| `/medicines/:id` | **Medicine Info** | MongoDB + OpenFDA clinical details, Gemini **"Explain simply"** toggle, **"Add to My Cabinet"** modal |
+| `/medicines/:id` | **Medicine Info** | MongoDB + OpenFDA clinical details, **"Explain simply"** toggle, **"Add to My Cabinet"** modal |
 | `/medicines/:id/availability` | **Live Availability Map** | Split-screen pharmacy list + Leaflet map, geolocation + Ahmedabad demo, `1/5/10/20 km` radius ring, color-coded price/stock pins, Call & Directions, live SSE updates |
 | `/identify` | **Photo & Prescription Scan** | Medicine strip drag-and-drop/camera identification (with pre-loaded availability) + separate **Prescription Scan** tab with bulk **"Add all to cabinet"** |
 | `/patient/register` | **Patient Registration** | Validated sign-up (email, 10-digit phone, min 8-char password, city, pincode, language) storing 7-day JWT and redirecting to dashboard |
@@ -195,48 +290,6 @@ Full Entity Relationship model, cardinalities, and attributes: **[View ER Model 
 
 ---
 
-## Getting Started
-
-### 1. Backend (`/server`)
-
-```bash
-cd server
-npm install
-```
-
-Create `server/.env`:
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Seed sample Ahmedabad data (optional) and start the server:
-```bash
-node seed.js
-npm start
-```
-
-### 2. Frontend (`/client`)
-
-```bash
-cd client
-npm install
-```
-
-Create `client/.env` (optional):
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the Vite development server:
-```bash
-npm run dev
-```
-
----
-
 ## Architecture Decisions
 
 <details>
@@ -247,3 +300,13 @@ npm run dev
 3. **Deployment Simplicity:** Isolating Gemini behind `server/services/aiService.js` keeps the Node.js/Express stack lightweight without maintaining a separate Python/PyTorch/PaddlePaddle GPU microservice, while remaining easy to swap later if needed.
 
 </details>
+
+---
+
+## Future Roadmap
+
+- **Medical-History-Aware RAG:** Index OpenFDA drug labels and patient medical history into MongoDB Atlas Vector Search so patients can ask grounded safety questions with exact FDA citations.
+- **Regional-Language Clinical Explainer RAG:** Ground dosage and storage warnings from OpenFDA first, then translate verified facts into the patient's `preferred_language` (`hi`, `gu`, `mr`, `ta`, `bn`).
+- **Semantic Brand-to-Generic Salt Matching:** Vector embeddings over `Medicine` (`generic_name`, `brand_name`, `strength`) to surface lower-cost in-stock generic equivalents nearby.
+- **Reservation Fallback & Caregiver Handoff:** 1-click prompt to switch a rejected or expiring 90-minute hold to the next closest open pharmacy with stock.
+- **WhatsApp / SMS Restock Alerts:** Notify rural patients on basic phones when an out-of-stock medicine is restocked nearby.
