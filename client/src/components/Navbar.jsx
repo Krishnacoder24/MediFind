@@ -73,12 +73,12 @@ export default function Navbar() {
     );
 
     return (
-        <header className="sticky top-0 z-30 shadow-sm">
+        <header className="sticky top-0 z-30 shadow-sm overflow-x-hidden">
             {/* Aesthetic Top Utility Bar */}
-            <div className="bg-emerald-700 text-white text-xs py-2 px-4 sm:px-6">
-                <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-4 text-emerald-50">
-                        <span>● 24/7 Real-Time Pharmacy Stock</span>
+            <div className="bg-emerald-700 text-white text-[11px] sm:text-xs py-2 px-3 sm:px-6">
+                <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 text-emerald-50 min-w-0 truncate">
+                        <span className="truncate">● 24/7 Real-Time Stock</span>
                         <span className="hidden sm:inline">· Rural &amp; Urban India</span>
                     </div>
 
@@ -86,7 +86,7 @@ export default function Navbar() {
                         value={i18n.language}
                         onChange={handleLanguageChange}
                         aria-label="Select language"
-                        className="px-2.5 py-1 rounded bg-emerald-800 border border-emerald-500/50 text-white text-xs font-semibold focus:outline-none"
+                        className="px-2 sm:px-2.5 py-1 rounded bg-emerald-800 border border-emerald-500/50 text-white text-[11px] sm:text-xs font-semibold focus:outline-none shrink-0"
                     >
                         {SUPPORTED_LANGUAGES.map((lang) => (
                             <option key={lang.code} value={lang.code} className="text-slate-900 bg-white">

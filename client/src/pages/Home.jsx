@@ -85,9 +85,9 @@ export default function Home() {
                         {/* Pill Search Bar (from Mobile Pharmacy UI) */}
                         <form
                             onSubmit={handleSearch}
-                            className="max-w-xl flex items-center bg-white rounded-full p-1.5 pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.07)] border border-slate-100"
+                            className="w-full max-w-xl flex items-center bg-white rounded-full p-1.5 pl-3.5 sm:pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.07)] border border-slate-100"
                         >
-                            <svg className="w-5 h-5 text-slate-400 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 mr-2 sm:mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             <input
@@ -95,13 +95,13 @@ export default function Home() {
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder={t("home.searchPlaceholder")}
-                                className="flex-1 py-2 text-sm text-[#111111] placeholder-slate-400 focus:outline-none bg-transparent"
+                                className="flex-1 min-w-0 py-2 text-sm text-[#111111] placeholder-slate-400 focus:outline-none bg-transparent"
                             />
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
                                 title={t("home.scanPhoto")}
-                                className="w-10 h-10 rounded-full bg-[#111827] hover:bg-slate-800 text-white flex items-center justify-center mr-1.5 transition shrink-0"
+                                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#111827] hover:bg-slate-800 text-white flex items-center justify-center mr-1 sm:mr-1.5 transition shrink-0"
                             >
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -110,7 +110,7 @@ export default function Home() {
                             </button>
                             <button
                                 type="submit"
-                                className="px-5 py-2.5 rounded-full bg-[#65d01e] hover:bg-[#57ba16] text-[#0f172a] text-xs font-bold uppercase tracking-wider transition shrink-0"
+                                className="px-3.5 sm:px-5 py-2.5 rounded-full bg-[#65d01e] hover:bg-[#57ba16] text-[#0f172a] text-xs font-bold uppercase tracking-wider transition shrink-0"
                             >
                                 {t("home.searchBtn")}
                             </button>
@@ -240,16 +240,16 @@ export default function Home() {
                         <p className="mt-2 text-sm text-[#666666]">
                             {t("home.forPatientsDesc")}
                         </p>
-                        <div className="mt-5 flex flex-wrap gap-3">
+                        <div className="mt-5 flex flex-col sm:flex-row gap-3">
                             <Link
                                 to="/patient/register"
-                                className="px-5 py-2.5 rounded bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider hover:bg-emerald-700 transition"
+                                className="px-5 py-2.5 rounded bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-emerald-700 transition"
                             >
                                 {t("home.patientSignUp")}
                             </Link>
                             <Link
                                 to="/identify?tab=prescription"
-                                className="px-5 py-2.5 rounded border-2 border-emerald-600 text-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-emerald-50 transition"
+                                className="px-5 py-2.5 rounded border-2 border-emerald-600 text-[#111111] text-xs font-semibold uppercase tracking-wider text-center hover:bg-emerald-50 transition"
                             >
                                 {t("home.scanPrescription")}
                             </Link>
@@ -261,16 +261,16 @@ export default function Home() {
                         <p className="mt-2 text-sm text-[#666666]">
                             {t("home.forPharmacistsDesc")}
                         </p>
-                        <div className="mt-5 flex flex-wrap gap-3">
+                        <div className="mt-5 flex flex-col sm:flex-row gap-3">
                             <Link
                                 to="/pharmacy/register"
-                                className="px-5 py-2.5 rounded bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider hover:bg-slate-800 transition"
+                                className="px-5 py-2.5 rounded bg-[#111111] text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-slate-800 transition"
                             >
                                 {t("home.registerPharmacy")}
                             </Link>
                             <Link
                                 to="/pharmacy/login"
-                                className="px-5 py-2.5 rounded border-2 border-emerald-600 text-[#111111] text-xs font-semibold uppercase tracking-wider hover:bg-emerald-50 transition"
+                                className="px-5 py-2.5 rounded border-2 border-emerald-600 text-[#111111] text-xs font-semibold uppercase tracking-wider text-center hover:bg-emerald-50 transition"
                             >
                                 {t("home.pharmacyLogin")}
                             </Link>

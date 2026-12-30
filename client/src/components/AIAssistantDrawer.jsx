@@ -139,22 +139,22 @@ export default function AIAssistantDrawer() {
             {/* Right-Side ChatGPT / Claude-Style Panel */}
             {open && (
                 <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-[2px]">
-                    <div className="w-full max-w-lg bg-white h-full sm:rounded-l-2xl shadow-2xl flex flex-col overflow-hidden">
+                    <div className="w-full sm:max-w-lg h-[100dvh] max-h-[100dvh] min-w-0 bg-white sm:rounded-l-2xl shadow-2xl flex flex-col overflow-hidden">
                         {/* Minimal Top Bar */}
-                        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
-                            <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
+                        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-white shrink-0">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
                                     +
                                 </div>
-                                <div>
-                                    <h2 className="font-bold text-sm text-[#111111]">MediFind Care Assistant</h2>
-                                    <p className="text-[11px] text-slate-500">
-                                        {isPharmacist ? "Store inventory & patient guidance" : "Symptom guidance & prescription pickup planner"}
+                                <div className="min-w-0">
+                                    <h2 className="font-bold text-sm text-[#111111] truncate">MediFind Care Assistant</h2>
+                                    <p className="text-[11px] text-slate-500 truncate">
+                                        {isPharmacist ? "Store inventory & patient guidance" : "Symptom guidance & pickup planner"}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 shrink-0">
                                 {messages.length > 0 && (
                                     <button
                                         type="button"
@@ -176,9 +176,9 @@ export default function AIAssistantDrawer() {
                         </div>
 
                         {/* Conversational Thread */}
-                        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 bg-[#f8fbfc]">
+                        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-5 space-y-5 bg-[#f8fbfc]">
                             {messages.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center px-3 space-y-6">
+                                <div className="min-h-full flex flex-col items-center justify-center text-center px-1 sm:px-3 space-y-5">
                                     <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
                                         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
@@ -210,10 +210,10 @@ export default function AIAssistantDrawer() {
                                                 key={sample}
                                                 type="button"
                                                 onClick={() => handleSendSymptoms(sample)}
-                                                className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 text-xs text-slate-700 shadow-sm transition flex items-center justify-between"
+                                                className="w-full p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-600 text-xs text-slate-700 text-left shadow-sm transition flex items-center justify-between gap-2"
                                             >
-                                                <span>&ldquo;{sample}&rdquo;</span>
-                                                <span className="text-slate-400">→</span>
+                                                <span className="min-w-0">&ldquo;{sample}&rdquo;</span>
+                                                <span className="text-slate-400 shrink-0">→</span>
                                             </button>
                                         ))}
                                     </div>
@@ -422,7 +422,7 @@ export default function AIAssistantDrawer() {
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask about symptoms or medicines..."
-                                    className="flex-1 bg-transparent text-sm text-[#111111] placeholder-slate-400 focus:outline-none py-1"
+                                    className="flex-1 min-w-0 bg-transparent text-sm text-[#111111] placeholder-slate-400 focus:outline-none py-1"
                                 />
                                 <button
                                     type="submit"
