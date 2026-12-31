@@ -1,0 +1,22 @@
+{
+  "name": "MediFind",
+  "description": "Real-time medicine availability platform for locating nearby in-stock medicines, checking drug interactions, and reserving pharmacy stock.",
+  "url": "https://medi-find-rose.vercel.app",
+  "resources": [
+    {
+      "name": "llms.txt",
+      "url": "https://medi-find-rose.vercel.app/llms.txt",
+      "type": "text/markdown"
+    },
+    {
+      "name": "Medicine Search",
+      "url": "https://medi-find-rose.vercel.app/search",
+      "type": "text/html"
+    },
+    {
+      "name": "Drug Interaction Checker",
+      "url": "https://medi-find-rose.vercel.app/interactions",
+      "type": "text/html"
+    }
+  ]
+}

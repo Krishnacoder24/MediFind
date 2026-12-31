@@ -1,0 +1,15 @@
+# MediFind
+
+> Real-time medicine availability platform helping rural and urban patients locate in-stock medicines nearby, scan prescriptions, check drug interactions, and reserve stock for pickup.
+
+## Key Pages
+- [Home](https://medi-find-rose.vercel.app/): Search medicines by name or photo and explore how MediFind works.
+- [Medicine Search](https://medi-find-rose.vercel.app/search): Search local pharmacy catalog and OpenFDA clinical records.
+- [Photo & Prescription Scan](https://medi-find-rose.vercel.app/identify): Identify medicine packaging or scan prescriptions for nearby stock.
+- [Drug Interaction Checker](https://medi-find-rose.vercel.app/interactions): Check up to 5 medicines for minor, moderate, or major interactions.
+- [Patient Portal](https://medi-find-rose.vercel.app/patient/login): Manage medicine cabinet, refill alerts, and medical history.
+- [Pharmacy Portal](https://medi-find-rose.vercel.app/pharmacy/login): Manage live inventory, bulk CSV uploads, shortage heatmaps, and analytics.
+
+## Public API
+- Health: `https://medifind-production-5ec51beb.up.railway.app/medifind`
+- Search: `https://medifind-production-5ec51beb.up.railway.app/api/medicines/search?q=paracetamol`
