@@ -34,6 +34,7 @@
 | **AI & Clinical Data** | Google Gemini SDK (`@google/genai`), OpenFDA Drug Label API |
 | **Real-Time** | MongoDB Change Streams + Server-Sent Events (SSE) |
 | **Deployment** | Vercel (`/client`) + Railway (`/server`) + MongoDB Atlas |
+| **Quality** | Lighthouse Desktop: 100 Performance · 100 Best Practices · WCAG-AA Contrast & SEO |
 
 ---
 

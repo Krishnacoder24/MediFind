@@ -26,8 +26,8 @@ export default function Navbar() {
     const linkClass = (path) =>
         `relative py-1 text-sm font-medium transition ${
             location.pathname === path
-                ? "text-emerald-600 font-semibold after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-0.5 after:bg-emerald-600"
-                : "text-[#111111] hover:text-emerald-600"
+                ? "text-emerald-700 font-semibold after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-0.5 after:bg-emerald-700"
+                : "text-[#111111] hover:text-emerald-700"
         }`;
 
     const navLinks = (
@@ -137,7 +137,7 @@ export default function Navbar() {
                                 </Link>
                                 <Link
                                     to="/pharmacy/login"
-                                    className="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold uppercase tracking-wider transition"
+                                    className="px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold uppercase tracking-wider transition"
                                 >
                                     {t("nav.pharmacyLogin")}
                                 </Link>

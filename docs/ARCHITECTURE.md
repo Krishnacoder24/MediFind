@@ -24,6 +24,7 @@ flowchart LR
 ```text
 MediFind/
 ├── client/                         # React + Vite + Tailwind SPA (Vercel root: client)
+│   ├── public/robots.txt           # Search crawler rules (served statically by Vercel)
 │   ├── vercel.json                 # Catch-all rewrite to /index.html for SPA routes
 │   └── src/
 │       ├── components/             # Navbar, Footer, ProtectedRoute, AIAssistantDrawer

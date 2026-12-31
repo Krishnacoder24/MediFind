@@ -188,7 +188,7 @@ export default function Home() {
             {/* How It Works Section */}
             <section className="max-w-6xl mx-auto px-6 py-20 w-full">
                 <div className="text-center mb-12">
-                    <span className="text-xs font-semibold uppercase tracking-[2px] text-[#888888]">
+                    <span className="text-xs font-semibold uppercase tracking-[2px] text-slate-600">
                         WHY CHOOSE MEDIFIND
                     </span>
                     <h2 className="text-3xl font-bold text-[#111111] mt-2">{t("home.howItWorksTitle")}</h2>
@@ -205,7 +205,7 @@ export default function Home() {
                                 <div className="w-12 h-12 rounded-md bg-emerald-50 flex items-center justify-center">
                                     {step.icon}
                                 </div>
-                                <span className="text-xs font-semibold text-[#888888] tracking-[2px]">
+                                <span className="text-xs font-semibold text-slate-600 tracking-[2px]">
                                     {t("home.stepPrefix")} {step.number}
                                 </span>
                             </div>
@@ -243,7 +243,7 @@ export default function Home() {
                         <div className="mt-5 flex flex-col sm:flex-row gap-3">
                             <Link
                                 to="/patient/register"
-                                className="px-5 py-2.5 rounded bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-emerald-700 transition"
+                                className="px-5 py-2.5 rounded bg-emerald-700 text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-emerald-800 transition"
                             >
                                 {t("home.patientSignUp")}
                             </Link>

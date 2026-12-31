@@ -120,7 +120,7 @@ export default function Footer() {
                     <p className="text-xs text-slate-400 leading-relaxed">
                         <strong className="text-slate-200">{t("home.disclaimerLabel")}</strong> {t("home.disclaimerText")}
                     </p>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
                         <span>© {new Date().getFullYear()} MediFind. All rights reserved.</span>
                         <span>Built for fast, reliable local medicine discovery.</span>
                     </div>
