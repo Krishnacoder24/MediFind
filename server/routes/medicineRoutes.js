@@ -14,6 +14,9 @@ const router = express.Router();
 // GET /api/medicines/:id/info
 router.get('/:id/info', getMedicineInfo)
 
+// GET /api/medicines/:id/explain
+router.get('/:id/explain', explainMedicineSimply);
+
 // GET /api/medicines/interactins?drugs=paracetoml,ibuprofen
 router.get('/interactions',checkDrugInteractions);
 

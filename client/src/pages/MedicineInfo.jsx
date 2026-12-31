@@ -8,6 +8,73 @@ import {
 } from "../services/medicineService";
 import { addPatientMedicine } from "../services/patientService";
 
+const formatClinicalPoints = (rawText) => {
+    if (!rawText || typeof rawText !== "string") return [];
+    const cleaned = rawText
+        .replace(/^(INDICATIONS AND USAGE|DOSAGE AND ADMINISTRATION|WARNINGS AND PRECAUTIONS|WARNINGS|STORAGE AND HANDLING|HOW SUPPLIED)[:\s-]*/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (!cleaned) return [];
+
+    // Split on explicit bullet symbols or numbered section breaks, then sentence boundaries
+    const rawSegments = cleaned
+        .split(/(?:•|▪|\u2022|\(\d+\)|(?<=[.!?])\s+(?=[A-Z0-9]))/)
+        .map((s) => s.replace(/^[\d.)\-–\s]+/, "").trim())
+        .filter((s) => s.length > 8);
+
+    // Deduplicate and cap individual point length for readability
+    const unique = [];
+    for (const seg of rawSegments) {
+        if (!unique.includes(seg)) {
+            unique.push(seg.length > 260 ? `${seg.slice(0, 257)}...` : seg);
+        }
+    }
+    return unique.length > 0 ? unique : [cleaned];
+};
+
+function ClinicalBulletCard({ title, rawText, fallback, accent = "emerald" }) {
+    const [expanded, setExpanded] = useState(false);
+    const points = formatClinicalPoints(rawText);
+    const hasMore = points.length > 4;
+    const visiblePoints = expanded ? points : points.slice(0, 4);
+
+    const dotColor =
+        accent === "amber"
+            ? "bg-amber-500"
+            : accent === "slate"
+            ? "bg-slate-400"
+            : "bg-emerald-500";
+
+    return (
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="font-bold text-slate-800">{title}</h2>
+                {hasMore && (
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((v) => !v)}
+                        className="text-xs font-semibold text-emerald-700 hover:underline shrink-0"
+                    >
+                        {expanded ? "Show less" : `Show all (${points.length})`}
+                    </button>
+                )}
+            </div>
+            {visiblePoints.length > 0 ? (
+                <ul className="space-y-2 text-sm text-slate-600">
+                    {visiblePoints.map((pt, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotColor} mt-2 shrink-0`} />
+                            <span>{pt}</span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-sm text-slate-600">{fallback}</p>
+            )}
+        </div>
+    );
+}
+
 export default function MedicineInfo() {
     const { t, i18n } = useTranslation();
     const { id } = useParams();
@@ -25,6 +92,7 @@ export default function MedicineInfo() {
     const [simpleMode, setSimpleMode] = useState(false);
     const [simpleData, setSimpleData] = useState(null);
     const [simpleLoading, setSimpleLoading] = useState(false);
+    const [simpleError, setSimpleError] = useState("");
 
     // "Add to my cabinet" modal state
     const [showCabinetModal, setShowCabinetModal] = useState(false);
@@ -63,14 +131,15 @@ export default function MedicineInfo() {
     const handleToggleSimple = async () => {
         const next = !simpleMode;
         setSimpleMode(next);
+        setSimpleError("");
 
-        if (next) {
+        if (next && !simpleData) {
             setSimpleLoading(true);
             try {
                 const res = await explainMedicineSimply(id, i18n.language);
                 setSimpleData(res.simple_explanation);
             } catch {
-                setError("Could not generate plain-language summary right now.");
+                setSimpleError("Could not generate plain-language summary right now. Please try again.");
                 setSimpleMode(false);
             } finally {
                 setSimpleLoading(false);
@@ -245,6 +314,13 @@ export default function MedicineInfo() {
                 </div>
             </div>
 
+            {/* Inline Explain Simply Error (non-blocking) */}
+            {simpleError && (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                    {simpleError}
+                </div>
+            )}
+
             {/* Clinical Info / Simple Mode Content */}
             {simpleMode && simpleData ? (
                 <div className="space-y-4">
@@ -293,22 +369,30 @@ export default function MedicineInfo() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">Purpose / What It Treats</h2>
-                        <p className="text-sm text-slate-600">{clinicalInfo?.purpose || "See doctor or pharmacist for full indications."}</p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">Dosage Instructions</h2>
-                        <p className="text-sm text-slate-600">{clinicalInfo?.dosage || "Follow your doctor's prescription."}</p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">Warnings</h2>
-                        <p className="text-sm text-slate-600">{clinicalInfo?.warnings || "No FDA warnings listed."}</p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5">
-                        <h2 className="font-bold text-slate-800 mb-1">Storage &amp; Handling</h2>
-                        <p className="text-sm text-slate-600">{clinicalInfo?.storage_and_handling || "Store in a cool, dry place away from direct sunlight."}</p>
-                    </div>
+                    <ClinicalBulletCard
+                        title="Purpose / What It Treats"
+                        rawText={clinicalInfo?.purpose}
+                        fallback="See doctor or pharmacist for full indications."
+                        accent="emerald"
+                    />
+                    <ClinicalBulletCard
+                        title="Dosage Instructions"
+                        rawText={clinicalInfo?.dosage}
+                        fallback="Follow your doctor's prescription."
+                        accent="emerald"
+                    />
+                    <ClinicalBulletCard
+                        title="Warnings & Precautions"
+                        rawText={clinicalInfo?.warnings}
+                        fallback="No FDA warnings listed."
+                        accent="amber"
+                    />
+                    <ClinicalBulletCard
+                        title="Storage & Handling"
+                        rawText={clinicalInfo?.storage_and_handling}
+                        fallback="Store in a cool, dry place away from direct sunlight."
+                        accent="slate"
+                    />
                 </div>
             )}
 
