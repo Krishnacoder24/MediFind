@@ -287,7 +287,7 @@ export default function Inventory() {
 
             {/* Search, Sort & Bulk Action Toolbar */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3 flex-1">
+                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
                     <input
                         type="text"
                         value={searchQuery}

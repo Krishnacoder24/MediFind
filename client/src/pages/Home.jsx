@@ -85,7 +85,7 @@ export default function Home() {
                         {/* Pill Search Bar (from Mobile Pharmacy UI) */}
                         <form
                             onSubmit={handleSearch}
-                            className="w-full max-w-xl flex items-center bg-white rounded-full p-1.5 pl-3.5 sm:pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.07)] border border-slate-100"
+                            className="w-full max-w-xl flex items-center bg-white rounded-full p-1.5 pl-3.5 sm:pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.07)] border border-slate-100 overflow-hidden"
                         >
                             <svg className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 mr-2 sm:mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -95,7 +95,7 @@ export default function Home() {
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder={t("home.searchPlaceholder")}
-                                className="flex-1 min-w-0 py-2 text-sm text-[#111111] placeholder-slate-400 focus:outline-none bg-transparent"
+                                className="flex-1 min-w-0 pr-2.5 py-2 text-sm text-[#111111] placeholder-slate-400 focus:outline-none bg-transparent truncate"
                             />
                             <button
                                 type="button"

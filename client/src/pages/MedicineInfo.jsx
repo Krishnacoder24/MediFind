@@ -388,15 +388,15 @@ export default function MedicineInfo() {
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
                         <h2 className="text-lg font-bold text-slate-900">Check Interactions with {medicine.name}</h2>
-                        <form onSubmit={handleCheckInteractions} className="flex gap-2">
+                        <form onSubmit={handleCheckInteractions} className="flex flex-col sm:flex-row gap-2">
                             <input
                                 type="text"
                                 value={otherDrug}
                                 onChange={(e) => setOtherDrug(e.target.value)}
                                 placeholder="Enter second medicine (e.g., ibuprofen, warfarin)"
-                                className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                                className="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm"
                             />
-                            <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">
+                            <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold shrink-0">
                                 {interactionLoading ? "Checking..." : "Check"}
                             </button>
                         </form>

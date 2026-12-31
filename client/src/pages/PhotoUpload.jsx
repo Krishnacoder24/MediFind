@@ -419,7 +419,7 @@ export default function PhotoUpload() {
                             value={fallbackQuery}
                             onChange={(e) => setFallbackQuery(e.target.value)}
                             placeholder="Type medicine name (e.g., Paracetamol, Dolo 650)..."
-                            className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                         <button
                             type="submit"

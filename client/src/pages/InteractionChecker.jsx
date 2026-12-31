@@ -96,7 +96,7 @@ export default function InteractionChecker() {
                                 ? `Maximum of ${MAX_MEDICINES} medicines reached`
                                 : "Enter medicine name (e.g., Ibuprofen, Warfarin, Metformin)..."
                         }
-                        className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-100"
+                        className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-100"
                     />
                     <button
                         type="submit"
