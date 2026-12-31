@@ -5,22 +5,36 @@
   "url": "https://medi-find-rose.vercel.app",
   "entries": [
     {
-      "id": "llms-txt",
-      "name": "MediFind LLM Summary",
+      "identifier": "medifind-llms-txt",
+      "type": "text/markdown",
+      "displayName": "MediFind LLM Summary",
       "url": "https://medi-find-rose.vercel.app/llms.txt",
-      "mediaType": "text/markdown"
+      "representativeQueries": [
+        "what is MediFind",
+        "find nearby medicine availability",
+        "check pharmacy stock in real time"
+      ]
     },
     {
-      "id": "medicine-search",
-      "name": "Medicine Search",
+      "identifier": "medifind-search",
+      "type": "text/html",
+      "displayName": "MediFind Medicine Search",
       "url": "https://medi-find-rose.vercel.app/search",
-      "mediaType": "text/html"
+      "representativeQueries": [
+        "search paracetamol nearby",
+        "find metformin in stock",
+        "generic medicine search"
+      ]
     },
     {
-      "id": "interaction-checker",
-      "name": "Drug Interaction Checker",
+      "identifier": "medifind-interactions",
+      "type": "text/html",
+      "displayName": "Drug Interaction Checker",
       "url": "https://medi-find-rose.vercel.app/interactions",
-      "mediaType": "text/html"
+      "representativeQueries": [
+        "check drug interactions",
+        "can I take ibuprofen and warfarin together"
+      ]
     }
   ]
 }
