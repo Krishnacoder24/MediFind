@@ -14,6 +14,7 @@ import patientRoutes from "./routes/patientRoutes.js";
 import alertRoutes from "./routes/alertRoutes.js";
 import { startInventoryWatcher } from './services/realtimeService.js';
 import { startStockAlertJobs } from './jobs/stockAlertJob.js';
+import { createRateLimiter, sanitizeRequest } from "./middleware/securityMiddleware.js";
 import intimationRoutes from "./routes/intimationRoutes.js"; 
 import adminRoutes from "./routes/adminRoutes.js";
 import diseaseRoutes from "./routes/diseaseRoutes.js";
@@ -25,11 +26,10 @@ startInventoryWatcher();
 startStockAlertJobs();
 
 const app = express();
+app.set("trust proxy", 1);
 
-
-
-
-app.use(express.json());   // Tell Express to understand JSON data sent in request
+app.use(express.json({ limit: "1mb" }));   // Limit JSON body size against payload DoS
+app.use(sanitizeRequest);                  // Strip NoSQL operator keys ($ / .)
 
 const allowedOrigins = [
   "https://medi-find-rose.vercel.app",
@@ -51,20 +51,43 @@ app.use(
   })
 );    // Allows the frontend to talk to the backend
 
-app.use(helmet());   // Security headers to protect our website
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);   // Security headers to protect our website
 
 app.use(morgan('dev'))  // Log every request to the terminal (great for debugging)
 
+const apiLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  message: "Too many API requests from this IP. Please slow down."
+});
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: "Too many authentication attempts. Please try again in 15 minutes."
+});
+const aiLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: "AI scan limit reached for now. Please try again in a few minutes."
+});
+
+app.use('/api', apiLimiter);
 
 // ---  Routes ---
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/medicines/identify', aiLimiter);
 app.use('/api/medicines', medicineRoutes);
-app.use('/api/prescriptions',prescriptionRoutes);
+app.use('/api/prescriptions', aiLimiter, prescriptionRoutes);
 app.use('/api/patient', patientRoutes);
 app.use('/api/pharmacy', pharmacyRoutes);
-app.use('/api/alerts',alertRoutes);
+app.use('/api/alerts', alertRoutes);
 app.use('/api/intimations', intimationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/diseases/symptom-check', aiLimiter);
 app.use('/api/diseases', diseaseRoutes);
 
 
@@ -73,6 +96,14 @@ app.get('/medifind', (req, res) => {
     res.send("Medifind Server is running!");
 });
 
+
+// Global error handler — return clean JSON without leaking stack traces
+app.use((err, _req, res, _next) => {
+    const status = err.status || (err.message === "Not allowed by CORS" ? 403 : 500);
+    res.status(status).json({
+        message: status === 500 ? "Internal Server Error" : err.message
+    });
+});
 
 // Start the server
 const PORT = process.env.PORT || 5000;

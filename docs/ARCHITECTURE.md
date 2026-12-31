@@ -77,7 +77,8 @@ MediFind/
 - Passwords hashed with `bcryptjs`; sessions use 7-day signed **JWTs** (`jsonwebtoken`).
 - Role guards (`protect`, `authorize("patient" | "pharmacist" | "admin")`) isolate patient, pharmacy, and super-admin endpoints.
 - Pharmacies cannot log in until `is_verified: true` is approved by an Admin (assisted by automated `pre_screen` checks on license format, coordinates, and duplicate phone/address).
-- `helmet()` sets security headers and `cors()` restricts browser origins to the live Vercel frontend (`https://medi-find-rose.vercel.app`) and local dev (`http://localhost:5173`).
+- `helmet()` sets backend security headers, `express.json({ limit: "1mb" })` caps payload size, `sanitizeRequest` strips MongoDB `$`/`.` operator keys, and IP-based rate limiters protect `/api/auth` (30/15m), AI endpoints (25/15m), and `/api` (300/15m).
+- `cors()` restricts browser origins to the live Vercel frontend (`https://medi-find-rose.vercel.app`) and local dev (`http://localhost:5173`), while `client/vercel.json` enforces `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Cross-Origin-Opener-Policy`.
 
 ---
 

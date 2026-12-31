@@ -72,7 +72,7 @@ Across rural and urban India, patients and elderly caregivers frequently travel 
 - **Medical Disclaimer:** Informational and inventory-discovery tool only — never diagnoses, prescribes, or replaces a doctor or pharmacist.
 - **Drug Interaction Warnings:** Sourced from OpenFDA labels with flagged/low-confidence pairs routed to admin review.
 - **AI Transparency:** Vision extraction and symptom guidance are strictly assistive; unmatched medicines require admin approval before entering the catalog.
-- **Privacy & Holds:** 90-minute reservations require explicit user confirmation and process no online payments.
+- **Privacy, Security & Holds:** Passwords hashed with `bcryptjs`, 7-day role-scoped JWTs, NoSQL operator sanitization, IP rate limiting on auth & AI routes, strict CORS + `helmet` / Vercel security headers (`X-Frame-Options`, `COOP`, `nosniff`), and 90-minute reservations with no online payments.
 
 ---
 
