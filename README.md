@@ -72,6 +72,7 @@ Across rural and urban India, patients and elderly caregivers frequently travel 
 ## Table of Contents
 
 - [Demo & Live Links](#medifind)
+- [Documentation (Start Here)](#-documentation-start-here)
 - [Tech Stack](#tech-stack)
 - [Problem Statement](#problem-statement)
 - [Key Features](#key-features)
@@ -83,6 +84,18 @@ Across rural and urban India, patients and elderly caregivers frequently travel 
 - [API Reference](#api-reference)
 - [Architecture Decisions](#architecture-decisions)
 - [Future Roadmap](#future-roadmap)
+
+---
+
+## Documentation (Start Here)
+
+Whether you are reviewing MediFind as a **non-technical user/judge** or as a **software engineer**, pick the guide built for you:
+
+| Guide | Who It's For | What You'll Learn |
+| :--- | :--- | :--- |
+| **[User & Product Guide](./docs/USER_GUIDE.md)** | Patients, Pharmacists, Judges, Non-Tech Reviewers | Plain-English walkthrough of every feature, step-by-step workflows, and safety rules |
+| **[Technical Architecture](./docs/ARCHITECTURE.md)** | Developers, Recruiters, Contributors | System diagram, SSE real-time pipeline, AI vision flow, auth/CORS, and deployment setup |
+| **[Database ER Model](./docs/ER_MODEL.md)** | Backend & Database Engineers | All 13+ MongoDB/Mongoose collections, cardinalities, and schema diagram |
 
 ---
 
