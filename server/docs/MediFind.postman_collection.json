@@ -490,7 +490,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@medifind.com\",\n  \"password\": \"Admin@123\"\n}"
+              "raw": "{\n  \"email\": \"YOUR_ADMIN_EMAIL\",\n  \"password\": \"YOUR_ADMIN_PASSWORD\"\n}"
             },
             "url": "{{baseUrl}}/api/auth/admin/login"
           }
